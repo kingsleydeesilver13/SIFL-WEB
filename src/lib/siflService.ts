@@ -1260,28 +1260,161 @@ export async function trackReferralSignup(referralCode: string, newUserUid: stri
   }
 }
 
-export async function validateAccessCodeForMock(
-  codeInput: string,
-  department: DepartmentName,
-  userEmail: string,
-  userUid: string
-): Promise<AccessCodeRecord | null> {
-  const cleanCode = codeInput.trim().toUpperCase();
-  if (!cleanCode) return null;
+export async function fetchOrCreatePrimaryAdminMockCode(adminEmail: string): Promise<string> {
+  if (adminEmail.trim().toLowerCase() !== PRIMARY_ADMIN_EMAIL) {
+    throw new Error('Only the Primary Admin can access the Master Admin Mock Code.');
+  }
+  const ref = doc(db, 'primaryAdminSettings', 'mockAccess');
   try {
-    const codeRef = doc(db, 'accessCodes', cleanCode);
-    const snap = await getDoc(codeRef);
-    if (!snap.exists()) return null;
-    const data = { id: snap.id, ...snap.data() } as AccessCodeRecord;
-    if (!data.active) return null;
-    if (data.department !== department && data.department !== 'General') return null;
-
-    await updateDoc(codeRef, {
-      studentUid: data.studentUid || userUid,
-      usedCount: increment(1),
+    const snap = await getDoc(ref);
+    if (snap.exists() && typeof snap.data()?.adminMockCode === 'string') {
+      return snap.data().adminMockCode as string;
+    }
+    const newCode = `SIFL-ADM-${Math.floor(100000 + Math.random() * 900000)}`;
+    await setDoc(ref, {
+      adminMockCode: newCode,
+      updatedBy: PRIMARY_ADMIN_EMAIL,
+      createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    return data;
+    return newCode;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'primaryAdminSettings/mockAccess');
+  }
+}
+
+export async function rotatePrimaryAdminMockCode(adminEmail: string): Promise<string> {
+  if (adminEmail.trim().toLowerCase() !== PRIMARY_ADMIN_EMAIL) {
+    throw new Error('Only the Primary Admin can rotate the Master Admin Mock Code.');
+  }
+  const ref = doc(db, 'primaryAdminSettings', 'mockAccess');
+  const newCode = `SIFL-ADM-${Math.floor(100000 + Math.random() * 900000)}`;
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        adminMockCode: newCode,
+        updatedBy: PRIMARY_ADMIN_EMAIL,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        adminMockCode: newCode,
+        updatedBy: PRIMARY_ADMIN_EMAIL,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return newCode;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'primaryAdminSettings/mockAccess');
+  }
+}
+
+export async function resolveAccessCodeForMock(params: {
+  codeInput: string;
+  userEmail: string;
+  userUid: string;
+  isPrimaryAdmin: boolean;
+  requestedDepartment?: DepartmentName;
+}): Promise<{
+  valid: boolean;
+  resolvedDepartment?: DepartmentName;
+  isAdminMasterCode?: boolean;
+  codeRecord?: AccessCodeRecord;
+  error?: string;
+}> {
+  const cleanCode = params.codeInput.trim().toUpperCase();
+  const cleanEmail = params.userEmail.trim().toLowerCase();
+  if (!cleanCode) {
+    return { valid: false, error: 'Enter your Access Code to continue.' };
+  }
+
+  // Only the Primary Admin can unlock any department using the Primary Admin Master Access Code
+  if (cleanCode.startsWith('SIFL-ADM-')) {
+    if (!params.isPrimaryAdmin || cleanEmail !== PRIMARY_ADMIN_EMAIL) {
+      return {
+        valid: false,
+        error: 'The Admin Master Access Code can only be used by the Primary Admin.',
+      };
+    }
+    try {
+      const snap = await getDoc(doc(db, 'primaryAdminSettings', 'mockAccess'));
+      const storedCode = snap.exists() ? String(snap.data()?.adminMockCode || '').toUpperCase() : '';
+      if (!storedCode || storedCode !== cleanCode) {
+        return {
+          valid: false,
+          error: 'Primary Admin Access Code does not match the active Admin Master Code.',
+        };
+      }
+      return {
+        valid: true,
+        isAdminMasterCode: true,
+        resolvedDepartment: params.requestedDepartment || 'Science',
+      };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, 'primaryAdminSettings/mockAccess');
+    }
+  }
+
+  try {
+    const codeRef = doc(db, 'accessCodes', cleanCode);
+    let snap;
+    try {
+      snap = await getDoc(codeRef);
+    } catch (readErr) {
+      const code = (readErr as { code?: string })?.code || '';
+      const msg = readErr instanceof Error ? readErr.message : String(readErr);
+      if (code === 'permission-denied' || msg.toLowerCase().includes('insufficient permissions')) {
+        return {
+          valid: false,
+          error: 'Access denied: this access code is invalid or assigned to another student.',
+        };
+      }
+      throw readErr;
+    }
+
+    if (!snap.exists()) {
+      return {
+        valid: false,
+        error: 'Access code not found. Please check your code or contact SIFL Desk.',
+      };
+    }
+
+    const data = { id: snap.id, ...snap.data() } as AccessCodeRecord;
+    if (!data.active) {
+      return { valid: false, error: 'This access code is inactive.' };
+    }
+
+    // Strict ownership enforcement for non-Primary-Admin accounts
+    if (
+      !params.isPrimaryAdmin &&
+      data.studentEmail &&
+      data.studentEmail.toLowerCase() !== cleanEmail
+    ) {
+      return {
+        valid: false,
+        error: 'This access code is assigned to another student email.',
+      };
+    }
+
+    // Strictly lock department to the access code's own department (no cross-department bypass)
+    try {
+      await updateDoc(codeRef, {
+        studentUid: data.studentUid || params.userUid,
+        usedCount: increment(1),
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      // Non-fatal if studentUid/usedCount update is skipped during admin preview
+    }
+
+    return {
+      valid: true,
+      isAdminMasterCode: false,
+      resolvedDepartment: data.department,
+      codeRecord: data,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, `accessCodes/${cleanCode}`);
   }

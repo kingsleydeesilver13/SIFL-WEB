@@ -3,10 +3,12 @@ import { addDoc, collection, getDocs, onSnapshot, serverTimestamp } from 'fireba
 import {
   Ban,
   CheckCircle2,
+  Copy,
   KeyRound,
   Lock,
   LogOut,
   Newspaper,
+  RefreshCw,
   Search,
   Settings2,
   ShieldCheck,
@@ -25,12 +27,14 @@ import {
   approveOrPromoteTutor,
   deleteNewsBriefing,
   enforceAndCreateStaffMember,
+  fetchOrCreatePrimaryAdminMockCode,
   generateDepartmentAccessCodes,
   markStudentStanding,
   normalizePhoneDigits,
   rejectTutorApplication,
   removeStaffRole,
   removeStudentPermanently,
+  rotatePrimaryAdminMockCode,
   saveNewsBriefing,
   toggleMockLock,
   updateCmsConfig,
@@ -122,6 +126,8 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
+  const [primaryAdminCode, setPrimaryAdminCode] = useState('');
+  const [rotatingAdminCode, setRotatingAdminCode] = useState(false);
 
   const isPrimaryAdmin =
     profile?.role === 'primary_admin' ||
@@ -186,6 +192,12 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
     reloadAdminData();
     if (!isAdmin) return;
 
+    if (isPrimaryAdmin && profile?.email) {
+      fetchOrCreatePrimaryAdminMockCode(profile.email)
+        .then(setPrimaryAdminCode)
+        .catch(() => {});
+    }
+
     const unsubUsers = onSnapshot(
       collection(db, 'users'),
       (snap) => {
@@ -215,7 +227,7 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
       unsubCodes();
       unsubInvites();
     };
-  }, [isAdmin]);
+  }, [isAdmin, isPrimaryAdmin, profile?.email]);
 
   if (!profile || !isAdmin) {
     return (
@@ -650,6 +662,58 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
                 );
               })}
             </div>
+
+            {isPrimaryAdmin && (
+              <div className="rounded-2xl border border-[#F59E0B]/40 bg-[#1B170D] p-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#F59E0B]">
+                    Primary Admin Master Mock Access Code
+                  </p>
+                  <p className="mt-1 font-mono-tabular text-2xl font-bold text-white">
+                    {primaryAdminCode || 'Generating...'}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-300">
+                    Exclusive to Primary Admin: enter this code in JAMB CBT to open any department mock (Science, Art, Commercial, or General). Student access codes stay strictly locked to their own department.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={!primaryAdminCode}
+                    onClick={() => {
+                      navigator.clipboard?.writeText(primaryAdminCode).catch(() => {});
+                      setFeedback(`Copied Primary Admin Access Code: ${primaryAdminCode}`);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0E0F13] px-3.5 py-2 text-xs font-semibold text-white hover:border-white/30 cursor-pointer whitespace-nowrap"
+                  >
+                    <Copy className="h-3.5 w-3.5 text-[#F59E0B]" />
+                    Copy Code
+                  </button>
+                  <button
+                    type="button"
+                    disabled={rotatingAdminCode}
+                    onClick={async () => {
+                      if (!profile?.email) return;
+                      setRotatingAdminCode(true);
+                      setError('');
+                      try {
+                        const fresh = await rotatePrimaryAdminMockCode(profile.email);
+                        setPrimaryAdminCode(fresh);
+                        setFeedback(`Primary Admin Master Access Code rotated to ${fresh}.`);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'Unable to rotate code.');
+                      } finally {
+                        setRotatingAdminCode(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#0E0F13] hover:bg-[#FFB020] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    {rotatingAdminCode ? 'Rotating...' : 'New Code'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

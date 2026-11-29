@@ -386,6 +386,18 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["phone", "uid", "email", "createdAt"]
+    },
+    "PrimaryAdminSettings": {
+      "title": "PrimaryAdminSettings",
+      "description": "Primary Admin exclusive settings including the universal Primary Admin Mock Access Code",
+      "type": "object",
+      "properties": {
+        "adminMockCode": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^SIFL-ADM-[A-Z0-9]{4,12}$" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminMockCode", "createdAt"]
     }
   },
   "firestore": {
@@ -484,6 +496,10 @@
     "/phoneRegistry/{phoneKey}": {
       "schema": { "$ref": "#/entities/PhoneRegistry" },
       "description": "Unique phone registry preventing duplicate user accounts"
+    },
+    "/primaryAdminSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PrimaryAdminSettings" },
+      "description": "Primary Admin exclusive settings including universal mock access code"
     }
   }
 }

@@ -24,15 +24,21 @@ import { CertificateCanvas } from '../components/CertificateCanvas';
 import { SiflMark } from '../components/SiflLogo';
 import { useAuth } from '../context/AuthContext';
 import { DEPT_SUBJECTS_LOOKUP, getMockQuestionsForAttempt } from '../data/questionBank';
-import { db, PRIMARY_CALL_PHONE, PRIMARY_WHATSAPP_PHONE } from '../lib/firebase';
+import {
+  db,
+  PRIMARY_ADMIN_EMAIL,
+  PRIMARY_CALL_PHONE,
+  PRIMARY_WHATSAPP_PHONE,
+} from '../lib/firebase';
 import { useRouter } from '../lib/router';
 import { evaluateMathExpression } from '../lib/safeCalc';
 import {
+  fetchOrCreatePrimaryAdminMockCode,
   fetchQuestionsByDept,
   fetchStudentMockLeaderboard,
   issueCertificate,
+  resolveAccessCodeForMock,
   saveMockAttemptAndParentReport,
-  validateAccessCodeForMock,
 } from '../lib/siflService';
 import type { CertificateRecord, DepartmentName, MockAttempt, QuestionItem } from '../types/sifl';
 
@@ -107,6 +113,7 @@ export const MockExamPage: React.FC = () => {
   const [codeError, setCodeError] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [launching, setLaunching] = useState(false);
+  const [primaryAdminCode, setPrimaryAdminCode] = useState('');
 
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [curIdx, setCurIdx] = useState(0);
@@ -136,6 +143,11 @@ export const MockExamPage: React.FC = () => {
   const submittedRef = useRef(false);
   const finalizeRef = useRef<(wasAuto?: boolean) => Promise<void>>(async () => {});
 
+  const isPrimaryAdmin =
+    Boolean(profile) &&
+    (profile?.role === 'primary_admin' ||
+      profile?.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL);
+
   const draftStorageKey = `sifl_cbt_session_v2_${firebaseUser?.uid || 'guest'}`;
 
   const completedMocks = Array.isArray(profile?.completedMocks) ? profile.completedMocks : [];
@@ -155,11 +167,12 @@ export const MockExamPage: React.FC = () => {
     if (profile?.expectedJambScore && !targetScoreInput) {
       setTargetScoreInput(String(profile.expectedJambScore));
     }
-    if (profile?.departments?.[0] && step === 1) {
-      setDepartment(profile.departments[0]);
-      setSelectedElectives(getDefaultElectives(profile.departments[0]));
+    if (isPrimaryAdmin && profile?.email) {
+      fetchOrCreatePrimaryAdminMockCode(profile.email)
+        .then(setPrimaryAdminCode)
+        .catch(() => {});
     }
-  }, [profile, accessCodes]);
+  }, [profile, accessCodes, isPrimaryAdmin]);
 
   // Check for unfinished exam draft on Step 1
   useEffect(() => {
@@ -491,11 +504,11 @@ export const MockExamPage: React.FC = () => {
       setCodeError('Your mock examination eligibility has been suspended by an instructor/admin.');
       return;
     }
-    if (!profile.expectedJambScore || profile.expectedJambScore < 100) {
+    if (!isPrimaryAdmin && (!profile.expectedJambScore || profile.expectedJambScore < 100)) {
       setCodeError('Please save YOUR JAMB SCORE (1) expectation (100–400) below before taking Mock CBT.');
       return;
     }
-    if (nextMockNumber > 25) {
+    if (!isPrimaryAdmin && nextMockNumber > 25) {
       setCodeError('Congratulations! You have already completed all 25 sequential Mock Examinations.');
       return;
     }
@@ -505,14 +518,25 @@ export const MockExamPage: React.FC = () => {
     }
     setVerifying(true);
     try {
-      const valid = await validateAccessCodeForMock(accessCode, department, profile.email, firebaseUser.uid);
-      if (!valid) {
+      const res = await resolveAccessCodeForMock({
+        codeInput: accessCode,
+        userEmail: profile.email,
+        userUid: firebaseUser.uid,
+        isPrimaryAdmin,
+        requestedDepartment: department,
+      });
+      if (!res.valid || !res.resolvedDepartment) {
         setCodeError(
-          `Invalid or inactive access code for ${department}. Calls: ${PRIMARY_CALL_PHONE} · WhatsApp: ${PRIMARY_WHATSAPP_PHONE} for your code.`
+          res.error ||
+            `Invalid or inactive access code. Calls: ${PRIMARY_CALL_PHONE} · WhatsApp: ${PRIMARY_WHATSAPP_PHONE} for your code.`
         );
         return;
       }
-      setActiveMockNumber(nextMockNumber);
+
+      const lockedDept = res.resolvedDepartment;
+      setDepartment(lockedDept);
+      setSelectedElectives(getDefaultElectives(lockedDept));
+      setActiveMockNumber(Math.min(25, Math.max(1, nextMockNumber)));
       setInstructionsAccepted(false);
       setStep(2);
     } catch {
@@ -1029,8 +1053,8 @@ export const MockExamPage: React.FC = () => {
               </div>
             )}
 
-            {/* Compulsory Target Score Gate */}
-            {profile && (!profile.expectedJambScore || profile.expectedJambScore < 100) && (
+            {/* Compulsory Target Score Gate (Non-Primary-Admin candidates) */}
+            {profile && !isPrimaryAdmin && (!profile.expectedJambScore || profile.expectedJambScore < 100) && (
               <div className="mt-5 rounded-xl border border-amber-500/40 bg-[#1B170E] p-5 space-y-3">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#F59E0B]">
                   <Target className="h-4 w-4" />
@@ -1077,32 +1101,107 @@ export const MockExamPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-white">Department Access Code</label>
-                  <input
-                    type="text"
-                    required
-                    value={accessCode}
-                    onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. SIFL-SCI-8392"
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0E12] px-4 py-3 font-mono-tabular text-sm text-white placeholder-zinc-500 focus:border-[#F59E0B] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-white">Department</label>
-                  <select
-                    value={department}
-                    onChange={(e) => handleDepartmentChange(e.target.value as DepartmentName)}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0E12] px-4 py-3 text-sm text-white focus:border-[#F59E0B] focus:outline-none"
-                  >
-                    <option value="Science">Science (Eng, Phy, Chem, Bio, Math)</option>
-                    <option value="Art">Art (Eng, Govt, Lit, CRS)</option>
-                    <option value="Commercial">Commercial (Eng, Econ, Comm, Acct, Math)</option>
-                    <option value="General">General Class (Use of English Only)</option>
-                  </select>
-                </div>
-              </div>
+              {(() => {
+                const cleanTypedCode = accessCode.trim().toUpperCase();
+                const matchedOwnCode = accessCodes.find(
+                  (c) => c.code.toUpperCase() === cleanTypedCode && c.active
+                );
+                const usingAdminMasterCode =
+                  isPrimaryAdmin &&
+                  Boolean(cleanTypedCode) &&
+                  (cleanTypedCode === primaryAdminCode.toUpperCase() ||
+                    cleanTypedCode.startsWith('SIFL-ADM-'));
+
+                return (
+                  <>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-white">
+                          Department Access Code
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={accessCode}
+                          onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
+                          placeholder="e.g. SIFL-ART-8392"
+                          className="mt-2 w-full rounded-xl border border-white/10 bg-[#0D0E12] px-4 py-3 font-mono-tabular text-sm text-white placeholder-zinc-500 focus:border-[#F59E0B] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-white">
+                          {usingAdminMasterCode ? 'Department (Primary Admin Override)' : 'Department (Locked by Access Code)'}
+                        </label>
+                        {usingAdminMasterCode ? (
+                          <select
+                            value={department}
+                            onChange={(e) => handleDepartmentChange(e.target.value as DepartmentName)}
+                            className="mt-2 w-full rounded-xl border border-[#F59E0B] bg-[#0D0E12] px-4 py-3 text-sm text-white focus:border-[#F59E0B] focus:outline-none"
+                          >
+                            <option value="Science">Science (Eng, Phy, Chem, Bio, Math)</option>
+                            <option value="Art">Art (Eng, Govt, Lit, CRS)</option>
+                            <option value="Commercial">Commercial (Eng, Econ, Comm, Acct, Math)</option>
+                            <option value="General">General Class (Use of English Only)</option>
+                          </select>
+                        ) : (
+                          <div className="mt-2 flex min-h-[46px] items-center justify-between rounded-xl border border-white/10 bg-[#0D0E12] px-4 py-3 text-sm">
+                            <span className="font-semibold text-[#F59E0B]">
+                              {matchedOwnCode
+                                ? `${matchedOwnCode.department} (Verified)`
+                                : 'Automatically set by your Access Code'}
+                            </span>
+                            <Lock className="h-4 w-4 shrink-0 text-zinc-500" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {(accessCodes.length > 0 || (isPrimaryAdmin && primaryAdminCode)) && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-medium text-zinc-400">Your codes:</span>
+                        {accessCodes
+                          .filter((c) => c.active)
+                          .map((c) => (
+                            <button
+                              key={c.code}
+                              type="button"
+                              onClick={() => {
+                                setAccessCode(c.code.toUpperCase());
+                                setDepartment(c.department);
+                                setSelectedElectives(getDefaultElectives(c.department));
+                                setCodeError('');
+                              }}
+                              className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
+                                cleanTypedCode === c.code.toUpperCase()
+                                  ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#F59E0B]'
+                                  : 'border-white/15 bg-[#0D0E12] text-zinc-300 hover:border-white/30'
+                              }`}
+                            >
+                              {c.code} · {c.department}
+                            </button>
+                          ))}
+                        {isPrimaryAdmin && primaryAdminCode && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAccessCode(primaryAdminCode.toUpperCase());
+                              setCodeError('');
+                            }}
+                            className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[11px] font-bold transition-colors cursor-pointer ${
+                              cleanTypedCode === primaryAdminCode.toUpperCase()
+                                ? 'border-[#F59E0B] bg-[#F59E0B] text-[#0E0F13]'
+                                : 'border-[#F59E0B]/50 bg-[#1F180D] text-[#F59E0B] hover:border-[#F59E0B]'
+                            }`}
+                          >
+                            {primaryAdminCode} · Primary Admin (Any Dept)
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
               {profile?.expectedJambScore && (
                 <p className="text-xs text-zinc-400">
@@ -1122,13 +1221,13 @@ export const MockExamPage: React.FC = () => {
 
               <button
                 type="submit"
-                disabled={verifying || nextMockNumber > 25}
+                disabled={verifying || (!isPrimaryAdmin && nextMockNumber > 25)}
                 className="w-full rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FFB020] py-3.5 text-sm font-bold text-[#0E0F13] hover:brightness-105 disabled:opacity-50 cursor-pointer"
               >
                 {verifying
                   ? 'Verifying Access Code...'
                   : profile
-                    ? `Continue to Mock #${Math.min(25, nextMockNumber)}`
+                    ? `Verify Code & Continue to Mock #${Math.min(25, Math.max(1, nextMockNumber))}`
                     : 'Sign In to Continue'}
               </button>
             </form>
