@@ -75,7 +75,7 @@ export const FloatingActions: React.FC = () => {
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
-    <>
+    <div className="print:hidden">
       {/* Bottom-left AI Admission Chatbot */}
       <div className="fixed bottom-4 left-4 z-40">
         {!chatOpen ? (
@@ -189,6 +189,6 @@ export const FloatingActions: React.FC = () => {
           <span className="sm:hidden">WhatsApp</span>
         </a>
       </div>
-    </>
+    </div>
   );
 };

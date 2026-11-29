@@ -512,7 +512,7 @@ export function getCompleteQuestionBank(): QuestionItem[] {
   return cachedFullBank;
 }
 
-const DEPT_SUBJECTS_LOOKUP: Record<DepartmentName, string[]> = {
+export const DEPT_SUBJECTS_LOOKUP: Record<DepartmentName, string[]> = {
   Science: ['Use of English', 'Physics', 'Chemistry', 'Biology', 'Mathematics'],
   Art: ['Use of English', 'Literature in English', 'Government', 'CRS'],
   Commercial: ['Use of English', 'Economics', 'Commerce', 'Financial Accounting', 'Mathematics'],
@@ -522,16 +522,21 @@ const DEPT_SUBJECTS_LOOKUP: Record<DepartmentName, string[]> = {
 export function getMockQuestionsForAttempt(
   department: DepartmentName,
   mockNumber: number,
-  firestoreQuestions: QuestionItem[] = []
+  firestoreQuestions: QuestionItem[] = [],
+  selectedSubjects?: string[]
 ): QuestionItem[] {
   const safeMock = Math.max(1, Math.min(25, mockNumber));
-  const subjects = DEPT_SUBJECTS_LOOKUP[department] || ['Use of English'];
+  const allowedSubjects = DEPT_SUBJECTS_LOOKUP[department] || ['Use of English'];
+  const subjects =
+    selectedSubjects && selectedSubjects.length > 0
+      ? allowedSubjects.filter((s) => s === 'Use of English' || selectedSubjects.includes(s))
+      : allowedSubjects;
   const fullBank = getCompleteQuestionBank();
 
   // Pull exact slice for this mockNumber so NO question from Mock M repeats in Mock N
   const selected: QuestionItem[] = [];
   for (const subj of subjects) {
-    const perSubjLimit = department === 'General' ? 10 : 5;
+    const perSubjLimit = department === 'General' ? 10 : subj === 'Use of English' ? 10 : 5;
     const builtIn = fullBank.filter(
       (q) => q.subject === subj && q.mockNumber === safeMock
     );

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Emkay">
+<title>SIFL Universal JAMB CBT Practice</title>
+<link id="ic" rel="icon">
+<style>
+:root{--o:#ff8a00;--y:#ffc233;--k:#0a0a0d;--k2:#17171e;--k3:#262631;--mut:#a3a3b2;--ok:#12a86b;--bad:#e5383b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--k);color:#fff;font:16px/1.5 "Segoe UI",Tahoma,Verdana,sans-serif;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(620px 420px at 8% 0,rgba(255,138,0,.4),transparent),radial-gradient(520px 520px at 100% 100%,rgba(255,194,51,.25),transparent),radial-gradient(380px 300px at 92% 8%,rgba(255,90,0,.2),transparent)}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+h1,h2,h3{font-family:"Arial Black",Impact,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:760px;margin:auto;padding:20px 16px 8px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:96px}
+.brand b{display:block}
+.brand i{color:var(--o)}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:18px 0;font-size:13px;color:var(--mut)}
+.steps li{flex:1;display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:3px solid var(--k3)}
+.steps span{width:22px;height:22px;border-radius:50%;background:var(--k3);display:grid;place-items:center;font-size:12px;flex:none}
+.steps .d{border-color:var(--o);color:#fff}
+.steps .d span{background:var(--o);color:#000}
+.steps .on{border-color:var(--y);color:#fff}
+.steps .on span{background:linear-gradient(135deg,var(--o),var(--y));color:#000}
+.hero{margin:26px 0 20px}
+.hero h1{font-size:clamp(38px,10vw,68px)}
+.hero p{color:var(--y);font-size:18px;margin:10px 0 0;font-style:italic}
+.card{background:rgba(23,23,30,.88);border:1px solid #34343f;border-radius:16px;padding:22px;margin-bottom:16px}
+.card h2{font-size:24px;margin-bottom:12px}
+label{display:block;font-weight:600;margin-bottom:14px}
+input{width:100%;margin-top:6px;padding:13px 14px;border-radius:10px;border:2px solid #3a3a47;background:#0f0f14;color:#fff;font:inherit}
+input:focus{border-color:var(--o)}
+.err{color:#ff7b7d;min-height:1.5em;margin:0 0 8px}
+.btn{border:0;border-radius:10px;padding:12px 22px;font-weight:700;color:#0a0a0d;background:linear-gradient(135deg,var(--o),var(--y));box-shadow:0 6px 20px rgba(255,138,0,.35)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #4a4a58;box-shadow:none}
+.btn.big{width:100%;font-size:18px;padding:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{background:rgba(255,138,0,.14);border:2px solid var(--o);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.ins{padding-left:22px;margin:0}
+.ins li{margin-bottom:9px}
+.ck{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600}
+.ck input{width:22px;height:22px;margin:0;accent-color:var(--o)}
+.yrs,.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.yr,.chip{border:2px solid #3a3a47;background:#0f0f14;color:#fff;border-radius:12px}
+.yr{padding:14px 22px;font:900 22px "Arial Black",Impact,sans-serif}
+.chip{padding:9px 16px;border-radius:30px}
+.yr.on,.chip.on{border-color:var(--o);background:linear-gradient(135deg,var(--o),var(--y));color:#000;font-weight:700}
+.chip.fx{border-style:dashed;color:var(--mut)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:22px 0 14px}
+footer b{color:var(--o)}
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:3px solid var(--o);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px}
+.who{display:flex;gap:10px;align-items:center}
+.who img{height:36px}
+.who span{display:block;color:var(--mut);font-size:13px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools button{background:var(--k3);color:#fff;border:1px solid #4a4a58;border-radius:8px;padding:6px 12px}
+#t{background:linear-gradient(135deg,var(--o),var(--y));color:#000;font-weight:800;padding:6px 14px;border-radius:8px;font-variant-numeric:tabular-nums}
+#t.low{background:var(--bad);color:#fff;animation:p 1s infinite}
+@keyframes p{50%{opacity:.55}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 0;background:var(--k2)}
+.tabs button{padding:9px 16px;border:0;border-radius:10px 10px 0 0;background:var(--k3);color:#ddd;white-space:nowrap}
+.tabs .on{background:var(--o);color:#000;font-weight:700}
+.exm{display:flex;flex-wrap:wrap;gap:14px;padding:14px;max-width:1100px;margin:auto}
+.qcard{flex:1 1 420px;min-width:0;background:#fff;color:#16161d;border-radius:14px;padding:20px}
+.qn{color:#6a6a78;font-size:14px}
+.qt{font-size:19px;margin:10px 0 16px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:#16161d;border:2px solid #e1e1e8;border-radius:10px;padding:12px;margin-bottom:9px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:#fff1de;color:#b35400;display:grid;place-items:center}
+.opt.sel{border-color:var(--o);background:#fff4e6}
+.opt.sel b{background:var(--o);color:#000}
+.hq .qbox{filter:blur(10px);pointer-events:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bar .btn.red{margin-left:auto;background:var(--bad);color:#fff;box-shadow:none}
+.qcard .btn.ghost{color:#16161d;border-color:#c9c9d3}
+aside{flex:0 1 270px;background:var(--k2);border:1px solid #34343f;border-radius:14px;padding:12px;align-self:flex-start}
+summary{font-weight:700;cursor:pointer}
+.nt{margin:10px 0 6px;font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.grid button{height:36px;border-radius:8px;border:1px solid #4a4a58;background:var(--k3);color:#fff}
+.grid .done{background:var(--o);color:#000;border-color:var(--o)}
+.grid .cur{outline:3px solid #fff}
+.lg{font-size:12px;color:var(--mut);margin:10px 0 0}
+#calc{position:fixed;right:12px;bottom:12px;width:256px;background:#000;border:2px solid var(--o);border-radius:14px;padding:10px;z-index:20;box-shadow:0 10px 40px #000}
+.ch{display:flex;justify-content:space-between;align-items:center}
+.ch button{background:none;border:0;color:#fff;font-size:18px}
+#cd{text-align:right;font-size:24px;padding:8px;margin:8px 0;border-radius:8px;border:0;background:#15151b;color:var(--y)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kp button{padding:11px 0;border-radius:8px;border:0;background:var(--k3);color:#fff}
+.kp button:last-child{background:var(--o);color:#000}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:30;padding:16px}
+.mbox{background:var(--k2);border:2px solid var(--o);border-radius:16px;padding:22px;max-width:400px}
+.sheet{background:#fff;color:#16161d;border-radius:16px;overflow:hidden;-webkit-user-select:text;user-select:text}
+.rhead{background:#0a0a0d;color:#fff;display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:5px solid var(--o)}
+.rhead img{height:46px}
+.rhead i{color:var(--o)}
+.rhead span{margin-left:auto;font-size:13px;text-align:right}
+.rb{padding:18px}
+.rid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.rid div{background:#f5f5f8;border-radius:8px;padding:8px 10px;font-size:12px;color:#6a6a78}
+.rid b{display:block;color:#16161d;font-size:15px}
+.tot{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#ff8a00,#ffc233);border-radius:14px;padding:16px;color:#000;margin-bottom:8px}
+.tot h2{font-size:44px}
+.tot small{font-size:18px}
+.sheet h3{margin:22px 0 10px;font-size:17px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #e6e6ee;text-align:left;font-size:14px}
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tp{display:flex;gap:8px;align-items:center;border:2px solid #e6e6ee;border-radius:12px;padding:8px;font-size:13px}
+.tp.weak{border:2px dashed var(--bad);background:#fff1f1}
+.tp small{display:block;color:#6a6a78}
+.rv{border-left:4px solid var(--bad);padding:4px 12px;margin:10px 0;font-size:14px}
+.rv small{display:block;color:#6a6a78}
+.ft{text-align:center;color:#6a6a78;font-size:12px;margin:18px 0 0}
+.paper{background:#fff}
+.paper::before{display:none}
+.pg{max-width:800px;margin:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{
+body{background:#fff;color:#000}
+body::before{display:none}
+.noprint,.steps,.brand,footer{display:none}
+.wrap{padding:0;max-width:none}
+.sheet{border-radius:0}
+body.ex{display:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h3,.rv,.tp,.tot{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* SIFL Universal JAMB CBT - combined Science, Commercial and General banks; developed by Emkay */
+const LOGO="data:image/png;base64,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";
+const MINUTES=120,KEY="sifl_universal_jamb_cbt_v1",ENG="Use of English";
+
+/* ===== QUESTION BANK =====
+   BANK[year][subject] = [{q:"Question",o:["A","B","C","D"],a:indexOfCorrect,t:"Topic"}]
+   Use of English = 60 questions, every other subject = 40 (extras are ignored).
+   A subject with no questions shows as "soon" and cannot be chosen. Add questions to REAL below, one per line: question|correct answer|wrong|wrong|wrong|topic */
+const P=t=>t.trim().split("\n").map(l=>{const[q,c,...r]=l.split("|"),t=r.pop(),k=[...q].reduce((a,x)=>a+x.charCodeAt(0),0)%4;r.splice(k,0,c);return{q,o:r,a:k,t}});
+const REAL={
+"Use of English":P(`
+Choose the word nearest in meaning to 'candid'.|frank|secretive|rude|timid|Vocabulary
+Choose the word nearest in meaning to 'abundant'.|plentiful|scarce|tiny|costly|Vocabulary
+Choose the word nearest in meaning to 'reluctant'.|unwilling|eager|ready|careless|Vocabulary
+Choose the word nearest in meaning to 'meticulous'.|careful|lazy|noisy|hasty|Vocabulary
+Choose the word opposite in meaning to 'transparent'.|opaque|clear|thin|bright|Vocabulary
+Choose the word opposite in meaning to 'frugal'.|wasteful|thrifty|poor|careful|Vocabulary
+Choose the word opposite in meaning to 'ancient'.|modern|old|historic|dusty|Vocabulary
+Choose the word opposite in meaning to 'victory'.|defeat|triumph|success|glory|Vocabulary
+The news ___ broadcast at nine every night.|is|are|were|have been|Grammar
+Each of the boys ___ a prize.|received|receive|were receiving|have received|Grammar
+If I ___ the answer, I would tell you.|knew|know|had known|will know|Grammar
+She has been working here ___ 2019.|since|for|from|by|Grammar
+The scissors ___ on the table.|are|is|was|has been|Grammar
+He is senior ___ me.|to|than|from|over|Grammar
+Choose the correctly spelt word.|Necessary|Neccessary|Necesary|Nessecary|Spelling
+The idiom 'to spill the beans' means ___.|to reveal a secret|to waste food|to cook|to argue|Idioms
+The idiom 'a blessing in disguise' means ___.|a hidden benefit|a prayer|a costume|bad luck|Idioms
+The idiom 'to bite the bullet' means ___.|to endure something painful|to eat quickly|to shoot|to complain|Idioms
+In 'She sang beautifully', the word 'beautifully' is a(n) ___.|adverb|adjective|noun|verb|Parts of speech
+The plural of 'phenomenon' is ___.|phenomena|phenomenons|phenomenas|phenomenies|Lexis
+A place where bees are kept is called an ___.|apiary|aviary|aquarium|nursery|Lexis
+The collective noun for a group of ships is a ___.|fleet|flock|pride|swarm|Lexis
+He insisted ___ paying the bill.|on|at|for|with|Prepositions
+The students were punished ___ coming late.|for|with|at|by|Prepositions
+Which sentence is in the passive voice?|The letter was written by Ada.|Ada wrote the letter.|Ada is writing the letter.|Ada will write the letter.|Voice
+Choose the sentence with correct punctuation.|It's raining, so we stayed indoors.|Its raining so, we stayed indoors.|It's raining so we, stayed indoors.|Its' raining; so we stayed indoors.|Punctuation
+A comparison that uses 'like' or 'as' is called a ___.|simile|metaphor|pun|irony|Figures of speech
+'The wind whispered through the trees' is an example of ___.|personification|simile|hyperbole|oxymoron|Figures of speech
+A person who writes poems is called a ___.|poet|novelist|editor|critic|Lexis
+Choose the word nearest in meaning to 'verbose'.|wordy|silent|brief|clear|Vocabulary
+Choose the word nearest in meaning to 'obsolete'.|outdated|modern|useful|rare|Vocabulary
+Choose the word nearest in meaning to 'jubilant'.|joyful|angry|tired|nervous|Vocabulary
+Choose the word nearest in meaning to 'scarce'.|rare|plentiful|cheap|heavy|Vocabulary
+Choose the word nearest in meaning to 'diligent'.|hardworking|lazy|clever|rude|Vocabulary
+Choose the word opposite in meaning to 'generous'.|stingy|kind|rich|polite|Vocabulary
+Choose the word opposite in meaning to 'expand'.|shrink|grow|spread|increase|Vocabulary
+Choose the word opposite in meaning to 'optimistic'.|pessimistic|hopeful|cheerful|confident|Vocabulary
+Choose the word opposite in meaning to 'rigid'.|flexible|stiff|firm|hard|Vocabulary
+Choose the word opposite in meaning to 'conceal'.|reveal|hide|cover|bury|Vocabulary
+Neither of the answers ___ correct.|is|are|were|have been|Grammar
+Mathematics ___ my favourite subject.|is|are|were|have been|Grammar
+I look forward to ___ you.|seeing|see|saw|have seen|Grammar
+Hardly had he arrived ___ it started to rain.|when|than|then|as|Grammar
+The man ___ car was stolen reported to the police.|whose|who|which|whom|Grammar
+I would rather ___ at home.|stay|to stay|staying|stayed|Grammar
+She is good ___ Mathematics.|at|in|on|with|Prepositions
+He congratulated me ___ my success.|on|for|at|with|Prepositions
+The meeting was put ___ until Friday.|off|out|down|away|Phrasal verbs
+The organisers decided to call ___ the match.|off|out|up|on|Phrasal verbs
+The idiom 'under the weather' means ___.|feeling unwell|in the rain|very happy|travelling|Idioms
+The idiom 'to burn the midnight oil' means ___.|to work late at night|to waste fuel|to start a fire|to sleep early|Idioms
+The idiom 'a piece of cake' means ___.|something very easy|a dessert|a gift|a small portion|Idioms
+Choose the correctly spelt word.|Occurrence|Occurence|Ocurrence|Occurrance|Spelling
+Choose the correctly spelt word.|Embarrass|Embarass|Embarras|Emberrass|Spelling
+The plural of 'criterion' is ___.|criteria|criterions|criterias|criterium|Lexis
+A person who cannot read or write is ___.|illiterate|literate|literary|illegible|Lexis
+An amphibian is an animal that ___.|lives on land and in water|lives only on land|flies|lives underground|Lexis
+'He is as strong as a lion' is a ___.|simile|metaphor|hyperbole|irony|Figures of speech
+'Time is money' is a ___.|metaphor|simile|pun|oxymoron|Figures of speech
+A deliberate exaggeration for effect is ___.|hyperbole|irony|litotes|euphemism|Figures of speech
+`),
+"Physics":P(`
+SI unit of force?|newton|joule|watt|pascal|Science
+A vector quantity?|velocity|speed|mass|temperature|Science
+120 m in 6 s gives speed?|20 m/s|12 m/s|60 m/s|720 m/s|Science
+Slope of displacement-time graph?|velocity|force|work|power|Science
+Area under velocity-time graph?|displacement|acceleration|pressure|mass|Science
+From rest at 3 m/s² for 4 s, final speed?|12 m/s|7 m/s|24 m/s|1.3 m/s|Science
+Newton's first law describes?|inertia|refraction|induction|radiation|Science
+10 N on 2 kg gives acceleration?|5 m/s²|20 m/s²|12 m/s²|0.2 m/s²|Science
+Unit of momentum?|kg m/s|newton|joule|watt|Science
+Force multiplied by distance in its direction?|work|power|pressure|impulse|Science
+20 N through 3 m gives work?|60 J|23 J|6 J|17 J|Science
+Power is rate of doing?|work|mass|distance|pressure|Science
+Kinetic energy of 2 kg at 3 m/s?|9 J|6 J|18 J|3 J|Science
+Energy in stretched spring?|elastic potential|nuclear|sound|chemical|Science
+Pressure equals force divided by?|area|volume|time|density|Science
+Unit of pressure?|pascal|tesla|ohm|watt|Science
+Upthrust is explained by?|Archimedes' principle|Ohm's law|Hooke's law|Snell's law|Science
+Instrument for atmospheric pressure?|barometer|hygrometer|ammeter|voltmeter|Science
+Heat transfer through vacuum?|radiation|conduction|convection|diffusion|Science
+SI temperature unit?|kelvin|celsius|joule|calorie|Science
+Specific heat capacity raises unit mass by?|one kelvin|one metre|one newton|one second|Science
+Temperature during melting of a pure substance at constant pressure?|remains constant|doubles|falls continuously|becomes zero|Science
+Sound in air is a wave that is?|longitudinal|electromagnetic|polarised|transverse|Science
+Oscillations per second?|frequency|wavelength|amplitude|period|Science
+Frequency 5 Hz and wavelength 2 m gives speed?|10 m/s|2.5 m/s|7 m/s|0.4 m/s|Science
+Bending of light between media?|refraction|reflection|induction|dispersion|Science
+Plane mirror image is?|virtual and upright|real and inverted|real and enlarged|always diminished|Science
+Splitting white light into colours?|dispersion|diffusion|induction|conduction|Science
+A convex lens is used as?|magnifying glass|barometer|transformer|plane mirror|Science
+Unit of electric charge?|coulomb|ampere|volt|ohm|Science
+Current is charge per unit?|time|mass|distance|volume|Science
+12 C in 3 s gives current?|4 A|36 A|9 A|0.25 A|Science
+Ohm's law?|V=IR|V=I/R|V=R/I|V=I+R|Science
+6 ohms carrying 2 A has voltage?|12 V|3 V|8 V|4 V|Science
+Two 3-ohm resistors in series?|6 ohms|1.5 ohms|9 ohms|0 ohms|Science
+A fuse protects by?|melting at excess current|increasing voltage|storing charge|generating power|Science
+Field around a straight current-carrying wire?|concentric circles|parallel lines|no field|ellipses only|Science
+Transformer principle?|electromagnetic induction|electrolysis|thermal expansion|photoelectric emission|Science
+Alpha particle is a nucleus of?|helium|hydrogen|oxygen|carbon|Science
+Half-life is time for half the undecayed nuclei to?|decay|double|evaporate|melt|Science
+`),
+"Mathematics":P(`
+Binary 1011 in decimal?|11|10|12|13|Science
+2³ × 2⁴?|128|64|32|256|Science
+5⁰?|1|0|5|25|Science
+log₁₀ 1000?|3|2|10|100|Science
+HCF of 18 and 24?|6|3|12|72|Science
+LCM of 4 and 6?|12|2|24|10|Science
+3/4 + 1/8?|7/8|1/2|4/12|5/8|Science
+0.25 as a percentage?|25%|2.5%|250%|0.25%|Science
+Solve 3x+5=20?|5|3|7|15|Science
+Solve 2x-4=10?|7|3|5|14|Science
+Factorise x²-9?|(x-3)(x+3)|(x-9)(x+1)|(x-3)²|(x+9)(x-1)|Science
+Expand (x+2)(x+3)?|x²+5x+6|x²+6x+5|x²+5|x²+6|Science
+If y varies directly as x and y=12 when x=3, find y at x=5?|20|15|4|60|Science
+Fifth term of 2,5,8,...?|14|11|17|20|Science
+Sum of first five positive integers?|15|10|20|25|Science
+Determinant of matrix [[2,1],[3,4]]?|5|11|8|2|Science
+Intersection of {1,2,3} and {3,4}?|{3}|{1,2,3,4}|{1,2}|{}|Science
+Number of subsets of a 3-element set?|8|6|3|9|Science
+Sum of triangle interior angles?|180°|90°|270°|360°|Science
+Interior angle of square?|90°|45°|60°|180°|Science
+Area of 8 cm by 5 cm rectangle?|40 cm²|13 cm²|26 cm²|80 cm²|Science
+Circumference radius 7 cm, π=22/7?|44 cm|22 cm|154 cm|49 cm|Science
+Area of triangle base 10 cm height 6 cm?|30 cm²|60 cm²|16 cm²|20 cm²|Science
+Volume of cube side 3 cm?|27 cm³|9 cm³|18 cm³|12 cm³|Science
+Gradient through (1,2),(3,6)?|2|4|1/2|8|Science
+Midpoint of (2,4),(6,8)?|(4,6)|(8,12)|(2,2)|(3,4)|Science
+sin 30°?|1/2|1|√3/2|0|Science
+tan 45°?|1|0|1/2|√3|Science
+Pythagoras' theorem gives hypotenuse squared as?|sum of squares of other sides|difference of sides|product of sides|twice perimeter|Science
+Derivative of x³?|3x²|x²|3x|x⁴|Science
+Derivative of 5x+2?|5|7|5x|2|Science
+Integral of 2x dx?|x²+C|2+C|2x²+C|x+C|Science
+Mean of 2,4,6,8?|5|4|6|20|Science
+Median of 3,7,9?|7|3|9|19/3|Science
+Mode of 2,3,3,5?|3|2|5|13|Science
+Probability of heads on fair coin?|1/2|1/4|1|0|Science
+Probability of six on fair die?|1/6|1/3|1/2|1/12|Science
+Arrangements of three distinct books?|6|3|9|12|Science
+Positive solution of x²=49?|7|49|14|√7|Science
+If f(x)=2x+1, find f(4)?|9|8|5|7|Science
+`),
+"Biology":P(`
+Basic structural unit of life?|cell|organ|tissue|system|Science
+Organelle for aerobic energy release?|mitochondrion|ribosome|vacuole|nucleus|Science
+Site of photosynthesis?|chloroplast|mitochondrion|Golgi apparatus|lysosome|Science
+Selectively permeable cell boundary?|plasma membrane|cell wall|cytoplasm|nucleolus|Science
+Water movement across selectively permeable membrane?|osmosis|active transport|transpiration|digestion|Science
+Particles moving from high to low concentration?|diffusion|respiration|excretion|germination|Science
+Similar cells performing a function form?|tissue|species|kingdom|population|Science
+Green light-absorbing pigment?|chlorophyll|haemoglobin|melanin|keratin|Science
+Main entry of carbon dioxide into leaves?|stomata|roots|xylem|cuticle|Science
+Water transport tissue in plants?|xylem|phloem|epidermis|cambium|Science
+Manufactured food transport tissue?|phloem|xylem|cortex|pith|Science
+Loss of water vapour from aerial plant parts?|transpiration|translocation|guttation|respiration|Science
+Salivary starch-digesting enzyme?|amylase|lipase|pepsin|trypsin|Science
+Main starting location of protein digestion?|stomach|mouth|large intestine|oesophagus|Science
+End products of protein digestion?|amino acids|fatty acids|glucose|glycerol|Science
+Blood cells transporting oxygen?|red blood cells|platelets|white blood cells|plasma|Science
+Blood component for clotting?|platelets|red cells|serum|lymph|Science
+Chamber pumping oxygenated blood to body?|left ventricle|right ventricle|left atrium|right atrium|Science
+Gas exchange site in lungs?|alveoli|bronchi|trachea|larynx|Science
+Main organ excreting urea?|kidney|heart|spleen|pancreas|Science
+Functional unit of kidney?|nephron|neuron|alveolus|villus|Science
+Functional cell of nervous system?|neuron|nephron|erythrocyte|platelet|Science
+Hormone lowering blood glucose?|insulin|adrenaline|thyroxine|glucagon|Science
+Male gametes of flowering plants are carried in?|pollen grain|ovule|sepal|petal|Science
+Fusion of male and female gametes?|fertilisation|pollination|germination|budding|Science
+Transfer of pollen from anther to stigma?|pollination|fertilisation|dispersal|transpiration|Science
+Seed embryo develops from?|zygote|endosperm|testa|hilum|Science
+Organism making its own organic food?|autotroph|parasite|saprophyte|consumer|Science
+Primary energy source in most ecosystems?|sun|soil|wind|moon|Science
+Sequence of feeding relationships?|food chain|habitat|niche|community|Science
+All organisms of one species in an area?|population|community|biome|ecosystem|Science
+Interaction benefiting both species?|mutualism|parasitism|predation|competition|Science
+Heritable unit carried on DNA?|gene|chromatid|ribosome|enzyme|Science
+Alternative forms of a gene?|alleles|gametes|tissues|organs|Science
+Observable expression of a trait?|phenotype|genotype|allele|locus|Science
+Aa × aa gives fraction of aa offspring?|1/2|1/4|3/4|all|Science
+Natural selection acts on heritable?|variation|uniformity|rocks|weather|Science
+Binomial species name consists of genus and?|specific epithet|family|order|class|Science
+Bacteria are generally?|prokaryotic|multicellular animals|vascular plants|fungi|Science
+Viruses reproduce only within?|living host cells|sterile water|dry soil|sunlight|Science
+`),
+"Chemistry":P(`
+Atomic number counts?|protons|neutrons|nucleons|shells|Science
+Mass number equals protons plus?|neutrons|electrons|ions|orbitals|Science
+Isotopes differ in numbers of?|neutrons|protons|elements|atomic numbers|Science
+First electron shell holds at most?|2|8|18|32|Science
+Same-group elements often share similar?|valence configurations|mass numbers|neutron numbers|densities|Science
+Bond formed by electron transfer?|ionic|metallic|hydrogen|covalent|Science
+Bond formed by sharing electron pairs?|covalent|ionic|nuclear|electrolytic|Science
+Formula of sodium chloride?|NaCl|NaCl₂|Na₂Cl|Na₂Cl₂|Science
+Molar mass of water (H=1,O=16)?|18 g/mol|16 g/mol|17 g/mol|20 g/mol|Science
+Amount in 44 g CO₂ (44 g/mol)?|1 mol|2 mol|0.5 mol|44 mol|Science
+Approximate Avogadro constant?|6.02 × 10²³ mol⁻¹|3.00 × 10⁸ mol⁻¹|9.81 mol⁻¹|1.60 × 10⁻¹⁹ mol⁻¹|Science
+Mass in a closed chemical reaction is?|conserved|doubled|always lost|converted wholly to heat|Science
+Coefficient of H₂ in balanced H₂+O₂→H₂O?|2|1|3|4|Science
+Homogeneous solute-solvent mixture?|solution|suspension|element|colloid only|Science
+Apparatus for separating immiscible liquids?|separating funnel|filter paper only|magnet|sublimation tube|Science
+Distillation relies on different?|boiling points|colours|magnetism|atomic numbers|Science
+Solid directly changing to gas?|sublimation|condensation|freezing|melting|Science
+Inverse pressure-volume relationship at constant temperature?|Boyle's law|Charles' law|Faraday's law|Hess' law|Science
+Volume proportional to absolute temperature at constant pressure?|Charles' law|Boyle's law|Ohm's law|Raoult's law|Science
+Exothermic reaction?|releases heat|absorbs heat only|cannot occur|always has zero energy change|Science
+Catalyst reduces?|activation energy|product mass|atomic number|temperature necessarily|Science
+Higher temperature often speeds reaction by increasing?|effective collisions|reactant mass automatically|atomic number|equilibrium constant always|Science
+At dynamic equilibrium forward and reverse rates are?|equal|zero|different|infinite|Science
+Brønsted–Lowry acid is proton?|donor|acceptor|neutron donor|electron shell|Science
+Brønsted–Lowry base is proton?|acceptor|donor|isotope|oxidant only|Science
+A solution at pH 3 is generally?|acidic|neutral|alkaline|a metal|Science
+Acid plus base commonly yields salt and?|water|oxygen only|hydrogen only|carbon|Science
+Oxidation is loss of?|electrons|protons|neutrons|mass always|Science
+Reduction is gain of?|electrons|protons|oxygen always|heat always|Science
+At cathode in electrolysis occurs?|reduction|oxidation|evaporation|sublimation|Science
+Rusting requires oxygen and?|water|nitrogen only|argon|dry sand|Science
+Most abundant gas in dry air?|nitrogen|oxygen|carbon dioxide|hydrogen|Science
+Formula of ammonia?|NH₃|NH₄|NO₂|N₂H|Science
+General formula of alkanes?|CₙH₂ₙ₊₂|CₙH₂ₙ|CₙH₂ₙ₋₂|CₙHₙ|Science
+Ethene decolourises bromine water because it is?|unsaturated|an alkane|a salt|an acid|Science
+Functional group of alcohols?|hydroxyl (-OH)|carboxyl (-COOH)|aldehyde (-CHO)|amino (-NH₂)|Science
+Monomer used for polyethene?|ethene|ethane|ethanol|ethanoic acid|Science
+Hard water commonly contains calcium and?|magnesium ions|sodium only|potassium only|hydrogen only|Science
+Sodium flame test colour?|yellow|lilac|brick red|blue green|Science
+An atom is electrically neutral when protons equal?|electrons|neutrons|nucleons|shells|Science
+`),
+"Geography":P(`
+Line at zero latitude?|equator|prime meridian|Tropic of Cancer|Arctic Circle|Science
+Prime meridian longitude?|0°|90° E|180°|23.5° N|Science
+Approximate Earth rotation period?|24 hours|365 days|30 days|12 months|Science
+Approximate revolution period?|365¼ days|24 hours|28 days|7 days|Science
+Day and night result chiefly from Earth's?|rotation|revolution|tilt alone|distance from Sun|Science
+Latitude measured north/south of?|equator|prime meridian|date line|poles|Science
+At 1:100000, 1 cm represents?|1 km|100 km|10 m|100 m|Science
+At 1:50000, 2 cm represents?|1 km|2 km|500 km|100 km|Science
+Equal-height lines on map?|contours|isobars|isotherms|isohyets|Science
+Closely spaced contours show?|steep slope|gentle slope|flat ground|sea level|Science
+Solid outer Earth layer?|crust|outer core|inner core|mantle only|Science
+Molten rock beneath surface?|magma|lava|granite|sediment|Science
+Rock formed from cooled magma?|igneous|sedimentary|metamorphic|organic|Science
+Limestone generally belongs to?|sedimentary|igneous|metamorphic|volcanic glass|Science
+Rock breakdown in situ?|weathering|erosion|deposition|transportation|Science
+Removal and transport of weathered material?|erosion|condensation|folding|metamorphism|Science
+Winding river bend?|meander|delta|tributary|watershed|Science
+Deposition at river mouth may form?|delta|gorge|waterfall|rapids|Science
+Wind-deposited landform?|sand dune|sea cliff|fjord|stalactite|Science
+Instrument for air temperature?|thermometer|barometer|anemometer|rain gauge|Science
+Instrument for atmospheric pressure?|barometer|hygrometer|wind vane|thermometer|Science
+Instrument for wind speed?|anemometer|barometer|rain gauge|compass|Science
+Instrument for rainfall?|rain gauge|wind vane|thermometer|seismograph|Science
+Lines of equal air pressure?|isobars|isotherms|contours|isohyets|Science
+Climate is atmospheric pattern over a?|long period|single minute|single hour|single day|Science
+Equatorial climate is typically?|hot and wet|cold and dry|polar|desert|Science
+Natural tropical rainforest vegetation?|dense evergreen forest|tundra|short grass only|ice sheet|Science
+Soil formation includes climate, relief, parent material, organisms and?|time|longitude alone|trade|language|Science
+Systematic population count?|census|rainfall record|trade balance|rock survey|Science
+Population density equals population divided by?|land area|birth rate|time|GDP|Science
+Rural-to-urban movement?|rural-urban migration|urban-rural migration|emigration only|commuting only|Science
+Dense settlement with varied non-farm functions?|urban|nomadic|hamlet only|isolated farmstead|Science
+Growing crops and rearing animals?|agriculture|mining|manufacturing|tourism|Science
+Extraction of minerals?|mining|fishing|forestry|retailing|Science
+Renewable energy source?|solar|coal|crude oil|natural gas|Science
+Major greenhouse gas from fossil fuel burning?|carbon dioxide|argon|neon|helium|Science
+Removal of forest cover?|deforestation|afforestation|irrigation|terracing|Science
+Planting forest on previously non-forested land?|afforestation|deforestation|desertification|erosion|Science
+Nigeria is in ___ Africa?|West|East|North|Southern|Science
+Ocean south of Nigeria?|Atlantic|Indian|Pacific|Arctic|Science
+`),
+"Government":P(`
+The first Prime Minister of Nigeria was ___.|Abubakar Tafawa Balewa|Nnamdi Azikiwe|Obafemi Awolowo|Ahmadu Bello|Nigerian history
+Nigeria gained independence on ___.|1 October 1960|1 October 1963|15 January 1966|29 May 1999|Nigerian history
+The legislative arm of government is responsible for ___.|making laws|interpreting laws|enforcing laws|collecting taxes|Arms of government
+The judiciary is responsible for ___.|interpreting the law|making the law|executing the law|printing money|Arms of government
+The head of the judiciary at the federal level is the ___.|Chief Justice of Nigeria|Attorney General|President|Senate President|Arms of government
+Government by a few people is called ___.|oligarchy|democracy|anarchy|republic|Political concepts
+The right to vote is known as ___.|suffrage|sovereignty|citizenship|legitimacy|Political concepts
+The 1999 Constitution of Nigeria provides for a ___.|presidential system|parliamentary system|monarchy|military rule|Constitution
+The national legislature of Nigeria is called the ___.|National Assembly|Federal Executive Council|Council of State|Supreme Court|Constitution
+The body that conducts elections in Nigeria is ___.|INEC|NBC|EFCC|NPC|Electoral system
+ECOWAS was formed in ___.|1975|1960|1963|1999|International organisations
+The headquarters of the United Nations is in ___.|New York|Geneva|Paris|London|International organisations
+The first Executive President of Nigeria was ___.|Shehu Shagari|Olusegun Obasanjo|Muhammadu Buhari|Ibrahim Babangida|Nigerian history
+Nigeria's First Republic ended in ___.|1966|1960|1979|1983|Nigerian history
+The Nigerian civil war lasted from ___.|1967 to 1970|1960 to 1963|1966 to 1969|1975 to 1979|Nigerian history
+The Northern and Southern Protectorates were amalgamated in ___.|1914|1900|1922|1960|Colonial rule
+The amalgamation of Nigeria was carried out by ___.|Lord Lugard|Sir Hugh Clifford|Lord Macaulay|Sir Arthur Richards|Colonial rule
+The system of administration used by Lugard in Northern Nigeria was ___.|indirect rule|direct rule|assimilation|association|Colonial rule
+The Richards Constitution came into effect in ___.|1946|1922|1951|1954|Constitutional development
+The Clifford Constitution of 1922 introduced the ___.|elective principle|federal system|regional assemblies|parliamentary system|Constitutional development
+The Macpherson Constitution was introduced in ___.|1951|1946|1954|1960|Constitutional development
+Federalism was formally introduced in Nigeria by the ___.|Lyttelton Constitution|Clifford Constitution|Richards Constitution|Macpherson Constitution|Constitutional development
+The rule of law was popularised by ___.|A.V. Dicey|Karl Marx|Thomas Hobbes|Jean Bodin|Political theory
+The concept of sovereignty was developed by ___.|Jean Bodin|Aristotle|Adam Smith|John Stuart Mill|Political theory
+The book 'Leviathan' was written by ___.|Thomas Hobbes|John Locke|Rousseau|Montesquieu|Political theory
+A system in which sovereignty rests with the people is a ___.|democracy|monarchy|oligarchy|theocracy|Political concepts
+A party's manifesto is ___.|a statement of its policies and programmes|a list of its members|its source of funds|its constitution only|Political parties
+Removing a sitting president for gross misconduct is called ___.|impeachment|recall|referendum|plebiscite|Constitution
+A direct vote by citizens on a specific issue is a ___.|referendum|census|by-election|primary|Electoral system
+An election held to fill a vacant seat is a ___.|by-election|general election|primary election|run-off|Electoral system
+Nigeria has ___ states.|36|30|32|37|Federalism
+The number of local government areas in Nigeria is ___.|774|700|750|800|Local government
+A local government council is headed by a ___.|chairman|governor|minister|commissioner|Local government
+The Code of Conduct Bureau deals with the ___.|conduct and asset declaration of public officers|conduct of elections|collection of taxes|taking of the census|Public institutions
+The Public Complaints Commission is also known as the ___.|ombudsman|auditor|tribunal|senate|Public institutions
+The African Union was formerly known as the ___.|Organisation of African Unity|African Development Bank|Commonwealth|NEPAD|International organisations
+The Organisation of African Unity was formed in ___.|1963|1960|1975|2002|International organisations
+The Commonwealth is an association of ___.|mostly former British territories|oil-producing countries|African states only|NATO members|International organisations
+The number of permanent members of the UN Security Council is ___.|five|ten|seven|fifteen|International organisations
+Non-alignment was a policy of ___.|staying neutral in the Cold War|joining NATO|colonialism|free trade|Foreign policy
+The principle of checks and balances prevents ___.|abuse of power|elections|taxation|federalism|Political theory
+`),
+"Literature in English":P(`
+A play that ends in the ruin of the hero is a ___.|tragedy|comedy|farce|satire|Drama
+The main character in a literary work is the ___.|protagonist|antagonist|narrator|chorus|Prose
+Repetition of consonant sounds at the start of words is ___.|alliteration|assonance|rhyme|rhythm|Poetry
+A poem that mourns the dead is called an ___.|elegy|ode|ballad|epic|Poetry
+'Death and the King's Horseman' was written by ___.|Wole Soyinka|Chinua Achebe|J.P. Clark|Ola Rotimi|African drama
+'The Gods Are Not to Blame' was written by ___.|Ola Rotimi|Wole Soyinka|Femi Osofisan|Athol Fugard|African drama
+'Purple Hibiscus' was written by ___.|Chimamanda Ngozi Adichie|Buchi Emecheta|Flora Nwapa|Ama Ata Aidoo|African prose
+Shakespeare's 'Romeo and Juliet' is a ___.|tragedy|comedy|epic|satire|Drama
+The narrator who uses 'I' tells the story from the ___ point of view.|first person|second person|third person|omniscient|Prose
+A humorous imitation that mocks a subject is a ___.|parody|elegy|soliloquy|prologue|Literary terms
+A speech in which a character speaks their thoughts alone on stage is a ___.|soliloquy|dialogue|prologue|epilogue|Drama
+The central idea of a literary work is its ___.|theme|plot|setting|tone|Literary terms
+The sequence of events in a story is its ___.|plot|theme|tone|mood|Prose
+The time and place of a story is its ___.|setting|plot|theme|style|Prose
+The opponent of the main character is the ___.|antagonist|protagonist|narrator|chorus|Prose
+A short moral story with animal characters is a ___.|fable|elegy|epic|sonnet|Prose
+A long narrative poem about a hero's deeds is an ___.|epic|ode|lyric|haiku|Poetry
+A poem written to praise a person or thing is an ___.|ode|elegy|satire|limerick|Poetry
+A group of lines in a poem is a ___.|stanza|chapter|scene|act|Poetry
+The pattern of rhyming at the end of lines is the ___.|rhyme scheme|plot|diction|tone|Poetry
+The regular beat in a poem is its ___.|rhythm|theme|setting|plot|Poetry
+A line of poetry that runs on into the next without a pause is ___.|enjambment|caesura|couplet|refrain|Poetry
+Two successive rhyming lines form a ___.|couplet|quatrain|stanza|refrain|Poetry
+A four-line stanza is a ___.|quatrain|couplet|sestet|octave|Poetry
+A repeated line or phrase in a poem or song is a ___.|refrain|stanza|prologue|epilogue|Poetry
+Giving human qualities to non-human things is ___.|personification|simile|irony|pun|Literary terms
+Saying the opposite of what is meant, often humorously, is ___.|irony|simile|alliteration|metaphor|Literary terms
+The introduction at the beginning of a play is the ___.|prologue|epilogue|soliloquy|climax|Drama
+The concluding speech at the end of a play is the ___.|epilogue|prologue|aside|chorus|Drama
+A division of a play is called an ___.|act|stanza|chapter|canto|Drama
+A remark made to the audience and unheard by other characters is an ___.|aside|epilogue|dialogue|monologue|Drama
+'Half of a Yellow Sun' was written by ___.|Chimamanda Ngozi Adichie|Chinua Achebe|Wole Soyinka|Ben Okri|African prose
+'Things Fall Apart' was written by ___.|Chinua Achebe|Wole Soyinka|Cyprian Ekwensi|Elechi Amadi|African prose
+'The Lion and the Jewel' was written by ___.|Wole Soyinka|Ola Rotimi|J.P. Clark|Femi Osofisan|African drama
+'The Concubine' was written by ___.|Elechi Amadi|Chinua Achebe|Flora Nwapa|Cyprian Ekwensi|African prose
+'Efuru' was written by ___.|Flora Nwapa|Buchi Emecheta|Ama Ata Aidoo|Mariama Ba|African prose
+'The Joys of Motherhood' was written by ___.|Buchi Emecheta|Flora Nwapa|Zaynab Alkali|Sefi Atta|African prose
+Shakespeare's 'Macbeth' is a ___.|tragedy|comedy|epic|satire|Drama
+'Hamlet' was written by ___.|William Shakespeare|Christopher Marlowe|Ben Jonson|John Milton|Drama
+'Paradise Lost' was written by ___.|John Milton|William Blake|Alexander Pope|John Keats|Poetry
+`),
+"CRS":P(`
+Who was swallowed by a great fish?|Jonah|Elijah|Daniel|Job|Old Testament
+The first book of the Bible is ___.|Genesis|Exodus|Matthew|Psalms|Old Testament
+Who interpreted Pharaoh's dreams in Egypt?|Joseph|Moses|Daniel|Aaron|Old Testament
+The Ten Commandments were given to Moses on Mount ___.|Sinai|Carmel|Zion|Ararat|Old Testament
+Jesus was born in ___.|Bethlehem|Nazareth|Jerusalem|Capernaum|Gospels
+Who baptised Jesus?|John the Baptist|Peter|Andrew|Philip|Gospels
+Who denied Jesus three times?|Peter|Judas|Thomas|John|Gospels
+The disciple who betrayed Jesus was ___.|Judas Iscariot|Thomas|Matthew|Bartholomew|Gospels
+Paul was formerly known as ___.|Saul|Silas|Simon|Stephen|Acts of the Apostles
+The Holy Spirit came upon the disciples on the day of ___.|Pentecost|Passover|Tabernacles|Atonement|Acts of the Apostles
+The prophet who challenged the prophets of Baal on Mount Carmel was ___.|Elijah|Elisha|Isaiah|Jeremiah|Prophets
+The first king of Israel was ___.|Saul|David|Solomon|Samuel|Kings of Israel
+The first man created by God was ___.|Adam|Abel|Noah|Seth|Creation
+Adam and Eve were driven out of the Garden of ___.|Eden|Gethsemane|Olives|Sinai|Creation
+Who built the ark?|Noah|Abraham|Moses|Lot|Old Testament
+The man called the father of faith is ___.|Abraham|Isaac|Jacob|Joseph|Old Testament
+Abraham's wife was ___.|Sarah|Rebecca|Rachel|Leah|Old Testament
+The son whom Abraham was asked to offer as a sacrifice was ___.|Isaac|Ishmael|Jacob|Esau|Old Testament
+Jacob's name was changed to ___.|Israel|Judah|Joseph|Levi|Old Testament
+Joseph's brothers threw him into a pit because of ___.|jealousy|hunger|trade|war|Old Testament
+The tenth plague of Egypt was the ___.|death of the firstborn|darkness|locusts|frogs|Old Testament
+The man who succeeded Moses as leader of Israel was ___.|Joshua|Caleb|Aaron|Samuel|Old Testament
+The walls of Jericho fell after ___.|the Israelites marched round the city|a great flood|Moses struck the rock|the sun stood still|Old Testament
+The judge of Israel who lost his strength when his hair was cut was ___.|Samson|Gideon|Samuel|Ehud|Old Testament
+The prophet who anointed David as king was ___.|Samuel|Nathan|Elijah|Isaiah|Kings of Israel
+David killed the giant ___.|Goliath|Saul|Absalom|Pharaoh|Kings of Israel
+The king famous for his wisdom was ___.|Solomon|David|Saul|Hezekiah|Kings of Israel
+Solomon built the ___.|Temple in Jerusalem|Tower of Babel|Ark of the Covenant|walls of Jericho|Kings of Israel
+Who was thrown into the lions' den?|Daniel|Shadrach|Jeremiah|Ezekiel|Prophets
+Which of these was thrown into the fiery furnace?|Shadrach|Daniel|Elijah|Isaiah|Prophets
+The prophet taken to heaven in a chariot of fire was ___.|Elijah|Elisha|Isaiah|Moses|Prophets
+Jesus was baptised in the river ___.|Jordan|Nile|Euphrates|Tigris|Gospels
+The first miracle of Jesus was performed at ___.|Cana|Bethany|Jericho|Nain|Gospels
+The mother of Jesus was ___.|Mary|Martha|Elizabeth|Anna|Gospels
+The Beatitudes are found in the Sermon on the ___.|Mount|Plain|Cross|Sea|Gospels
+The prayer Jesus taught his disciples is the ___.|Lord's Prayer|Magnificat|Benedictus|Creed|Gospels
+Jesus was crucified at ___.|Golgotha|Gethsemane|Bethany|Jericho|Gospels
+The Roman governor who sentenced Jesus was ___.|Pontius Pilate|Herod the Great|Caesar Augustus|Felix|Gospels
+The apostle chosen to replace Judas Iscariot was ___.|Matthias|Barnabas|Silas|Timothy|Acts of the Apostles
+Paul was converted on the road to ___.|Damascus|Jerusalem|Antioch|Rome|Acts of the Apostles
+`),
+"Economics":P(`
+The opportunity cost of a choice is ___.|the next best alternative forgone|the money spent|the total cost|the profit made|Basic concepts
+A market with only one seller is a ___.|monopoly|oligopoly|duopoly|monopsony|Market structures
+Which of these is a factor of production?|Land|Money|Tax|Profit|Production
+Division of labour leads to ___.|specialisation|monopoly|inflation|scarcity|Production
+The apex bank in Nigeria is the ___.|CBN|NDIC|UBA|FIRS|Money and banking
+Money serves as a medium of ___.|exchange|production|saving only|barter|Money and banking
+A tax on goods and services is called an ___.|indirect tax|direct tax|income tax|poll tax|Public finance
+When demand increases and supply is constant, price ___.|rises|falls|stays the same|becomes zero|Demand and supply
+Price elasticity of demand measures the ___.|responsiveness of quantity demanded to price|total revenue only|supply of labour|rate of interest|Demand and supply
+The value of goods and services produced in a country in a year is the ___.|Gross Domestic Product|national debt|balance of payments|inflation rate|National income
+A situation where people who want to work cannot find jobs is ___.|unemployment|inflation|deflation|recession|Labour
+OPEC stands for the Organization of ___.|Petroleum Exporting Countries|Oil Producing Economic Countries|Petroleum Exchange Companies|Petrol Export Committees|International trade
+The study of the economy as a whole is ___.|macroeconomics|microeconomics|econometrics|sociology|Basic concepts
+The person who organises the other factors of production is the ___.|entrepreneur|landlord|worker|consumer|Production
+The reward for land is ___.|rent|wages|interest|profit|Distribution
+The reward for labour is ___.|wages|rent|interest|profit|Distribution
+The reward for capital is ___.|interest|rent|wages|profit|Distribution
+A good whose demand rises as income rises is a ___ good.|normal|inferior|free|public|Demand and supply
+Goods consumed together, such as tea and sugar, are ___.|complements|substitutes|inferior goods|free goods|Demand and supply
+A shift of the demand curve to the right means ___.|an increase in demand|a decrease in demand|a fall in supply|no change|Demand and supply
+The equilibrium price is where ___.|demand equals supply|price is zero|supply is zero|demand is infinite|Demand and supply
+A price ceiling is a ___.|maximum legal price|minimum legal price|tax|subsidy|Price control
+A government payment to producers to lower their costs is a ___.|subsidy|tax|tariff|levy|Public finance
+A tax on imported goods is a ___.|tariff|subsidy|quota|royalty|International trade
+A limit on the quantity of a good that can be imported is a ___.|quota|tariff|subsidy|levy|International trade
+A record of all transactions between a country and the rest of the world is the balance of ___.|payments|trade|power|budget|International trade
+Inflation reduces the ___ of money.|purchasing power|quantity|weight|volume|Money and inflation
+The bank that serves as banker to the government is the ___ bank.|central|commercial|merchant|mortgage|Money and banking
+Which of these is a function of the Central Bank?|Issuing currency|Accepting small deposits|Giving personal loans|Selling insurance|Money and banking
+The market for long-term funds is the ___ market.|capital|money|commodity|black|Money and banking
+A sole proprietorship is owned by ___.|one person|two people|the government|shareholders|Business organisation
+The owners of a company are the ___.|shareholders|directors|customers|suppliers|Business organisation
+A firm's total revenue minus its total cost is ___.|profit|rent|interest|tax|Production
+The cost that does not change with output is ___.|fixed cost|variable cost|marginal cost|average cost|Production
+The law of diminishing returns operates in the ___.|short run|long run|very long run|all periods|Production
+The scientific study of population is ___.|demography|ecology|geography|ethnography|Population
+The ability to produce more output with the same resources is ___.|productivity|scarcity|inflation|poverty|Production
+Which of these is a source of public revenue in Nigeria?|Oil royalties|Personal savings|Pocket money|Church tithes|Public finance
+A budget in which expenditure exceeds revenue is a ___ budget.|deficit|surplus|balanced|zero|Public finance
+A budget in which revenue exceeds expenditure is a ___ budget.|surplus|deficit|loan|balanced|Public finance
+`),
+"IRS":P(`
+The first pillar of Islam is ___.|Shahadah|Salat|Zakat|Hajj|Pillars of Islam
+Muslims are required to pray ___ times daily.|five|three|four|six|Pillars of Islam
+Zakat is a compulsory ___.|charity|prayer|fast|pilgrimage|Pillars of Islam
+The annual pilgrimage to Makkah is called ___.|Hajj|Umrah|Salat|Sawm|Pillars of Islam
+Fasting in the month of Ramadan is called ___.|Sawm|Salat|Zakat|Hajj|Pillars of Islam
+The Prophet Muhammad (SAW) was born in ___.|Makkah|Madinah|Taif|Jerusalem|Seerah
+The migration of the Prophet from Makkah to Madinah is called ___.|Hijrah|Hajj|Jihad|Isra|Seerah
+The Qur'an has ___ chapters.|114|99|30|60|The Qur'an
+The first chapter of the Qur'an is ___.|Al-Fatihah|Al-Baqarah|Al-Ikhlas|An-Nas|The Qur'an
+The first revelation came to the Prophet through angel ___.|Jibril|Mikail|Israfil|Izrail|The Qur'an
+The first Caliph of Islam was ___.|Abu Bakr|Umar|Uthman|Ali|The Caliphs
+The Islamic calendar begins from the ___.|Hijrah|birth of the Prophet|first revelation|conquest of Makkah|Islamic history
+The Prophet Muhammad (SAW) died in ___.|Madinah|Makkah|Taif|Basra|Seerah
+The first wife of the Prophet was ___.|Khadijah|Aisha|Hafsah|Zaynab|Seerah
+The Prophet's mother was ___.|Aminah|Halimah|Fatimah|Khadijah|Seerah
+The grandfather who cared for the Prophet in his childhood was ___.|Abdul Muttalib|Abu Talib|Abu Lahab|Hamza|Seerah
+The Battle of ___ was fought in the second year after the Hijrah.|Badr|Uhud|Khandaq|Hunayn|Seerah
+The Prophet's night journey to Jerusalem is called the ___.|Isra|Hijrah|Hajj|Jihad|Seerah
+The first muezzin in Islam was ___.|Bilal|Salman|Abu Dharr|Zayd|Seerah
+The second Caliph of Islam was ___.|Umar ibn al-Khattab|Abu Bakr|Uthman|Ali|The Caliphs
+The Caliph who standardised the written copies of the Qur'an was ___.|Uthman|Umar|Ali|Abu Bakr|The Caliphs
+The fourth Caliph of Islam was ___.|Ali|Uthman|Umar|Abu Bakr|The Caliphs
+The cousin and son-in-law of the Prophet was ___.|Ali|Umar|Uthman|Bilal|The Caliphs
+The longest chapter of the Qur'an is ___.|Al-Baqarah|Al-Imran|An-Nisa|Al-Kahf|The Qur'an
+The shortest chapter of the Qur'an is ___.|Al-Kawthar|Al-Ikhlas|An-Nas|Al-Asr|The Qur'an
+The Qur'an was revealed over a period of about ___ years.|23|10|40|63|The Qur'an
+The month in which the Qur'an was first revealed is ___.|Ramadan|Shawwal|Rajab|Muharram|The Qur'an
+The recorded sayings and actions of the Prophet are called ___.|Hadith|Tafsir|Fiqh|Injil|Hadith and Sunnah
+The compiler of Sahih al-Bukhari was ___.|Imam al-Bukhari|Imam Malik|Imam Shafi'i|Imam Ahmad|Hadith and Sunnah
+The ritual washing before prayer is called ___.|wudu|tayammum|ghusl|adhan|Fiqh
+Purification with clean earth when water is not available is ___.|tayammum|wudu|ghusl|istinja|Fiqh
+The call to prayer is called the ___.|adhan|iqamah|khutbah|dhikr|Fiqh
+The weekly congregational prayer is ___.|Jumu'ah|Eid|Tarawih|Witr|Fiqh
+The sermon delivered before the Jumu'ah prayer is the ___.|khutbah|adhan|dua|hadith|Fiqh
+The direction Muslims face when praying is the ___.|Qiblah|Mihrab|Minbar|Hajar|Fiqh
+The festival that marks the end of Ramadan is ___.|Eid al-Fitr|Eid al-Adha|Mawlid|Ashura|Festivals
+The festival of sacrifice is ___.|Eid al-Adha|Eid al-Fitr|Mawlid|Laylat al-Qadr|Festivals
+The Muslim belief in the oneness of Allah is called ___.|Tawhid|Shirk|Kufr|Nifaq|Aqidah
+Associating partners with Allah is called ___.|shirk|tawhid|zakat|hijrah|Aqidah
+The belief in the Day of Judgement is part of ___.|Iman (faith)|Salat|Sawm|Zakat|Aqidah
+`),
+"Commerce":P(`
+Commerce is chiefly concerned with ___.|trade and aids to trade|crop cultivation only|mineral extraction only|manufacturing alone|Introduction
+The exchange of goods for money is ___.|trade|production|mining|processing|Trade
+Trade within a country is called ___.|home trade|foreign trade|entrepot trade|bilateral aid|Trade
+Buying goods from abroad is ___.|importation|exportation|retailing|warehousing|Foreign trade
+Selling goods to another country is ___.|exportation|importation|barter|retailing|Foreign trade
+A wholesaler normally sells mainly to ___.|retailers|final consumers only|farmers only|employees|Distribution
+A retailer sells goods mainly to ___.|final consumers|wholesalers only|manufacturers only|customs|Distribution
+A channel of distribution shows the route from producer to ___.|consumer|tax office|bank|insurer|Distribution
+Breaking bulk is a function of the ___.|wholesaler|central bank|stock exchange|customs officer|Distribution
+The document sent by a seller stating goods supplied and amount due is an ___.|invoice|receipt|enquiry|quotation|Trade documents
+A document acknowledging payment is a ___.|receipt|invoice|debit note|order|Trade documents
+A written request to supply specified goods is a purchase ___.|order|invoice|receipt|statement|Trade documents
+A quotation states the ___ at which goods may be supplied.|price and terms|buyer’s bank balance|seller’s profit only|tax returns|Trade documents
+A credit note is commonly issued when a buyer ___.|returns goods or receives an allowance|places an order|opens a bank account|imports machinery|Trade documents
+A sole proprietorship is owned by ___.|one person|government only|shareholders|a cooperative|Business units
+Partners usually share business profits according to their ___.|partnership agreement|ages|heights|nationalities|Business units
+Owners of a limited company are ___.|shareholders|customers|suppliers|auditors only|Business units
+Limited liability generally limits a shareholder's loss to ___.|amount invested or unpaid on shares|all personal assets automatically|company turnover|annual salary|Business units
+A cooperative is formed mainly to promote members' ___.|common economic interests|political appointments|foreign policy|court judgments|Business units
+A franchise permits a business to use another firm's ___.|brand and business system|private home|tax identity|bank account automatically|Business units
+A major function of advertising is to ___.|inform and persuade customers|replace production|eliminate competition legally|issue currency|Marketing
+The four Ps of marketing include product, price, place and ___.|promotion|profit|personnel|purchase|Marketing
+Market segmentation divides customers into ___.|groups with similar characteristics|equal income earners only|foreigners only|producers only|Marketing
+Branding helps customers to ___ a seller's product.|identify|weigh|manufacture|insure|Marketing
+Warehousing provides ___.|storage of goods|transport of passengers|credit creation|currency printing|Aids to trade
+Transport creates ___ utility by moving goods.|place|form|ownership only|risk|Aids to trade
+Insurance chiefly provides protection against specified ___.|risks|profits|advertisements|discounts|Insurance
+The amount paid periodically for insurance cover is the ___.|premium|claim|indemnity|dividend|Insurance
+The principle of utmost good faith requires disclosure of ___ facts.|material|irrelevant|imaginary|expired only|Insurance
+Indemnity aims to restore an insured party to the ___ position as before a covered loss.|financial|political|geographical|academic|Insurance
+A commercial bank commonly accepts ___.|deposits|votes|customs duties only|court appeals|Banking
+A cheque is an instruction to a bank to ___.|pay a stated amount|issue shares|store goods|insure cargo|Banking
+A debit card typically accesses funds in a linked ___.|bank account|insurance policy|warehouse|share certificate|Banking
+Electronic commerce involves buying and selling through ___.|electronic networks|barter only|road transport only|postal stamps only|E-commerce
+A bill of lading is associated with ___ transport.|sea|pipeline|rail only|air only|Transport documents
+An airway bill is associated with ___ transport.|air|sea|road only|pipeline|Transport documents
+A tariff on imported goods is a type of ___.|import duty|export subsidy|wage|rent|Foreign trade
+A balance of trade compares merchandise exports and ___.|imports|population|births|tourism only|Foreign trade
+Consumer protection seeks to safeguard buyers against ___.|unfair business practices|all price changes|all competition|legitimate warranties|Consumerism
+An entrepreneur combines resources and bears business ___.|risk|rainfall|latitude|judicial power|Entrepreneurship
+`),
+"Principles of Accounts":P(`
+Accounting records and communicates ___ information.|financial|meteorological|geological|linguistic|Introduction
+The accounting equation is Assets = Liabilities + ___.|Capital|Expenses|Drawings|Purchases|Accounting equation
+An asset is a resource controlled by a business with expected ___ benefits.|economic|political|climatic|linguistic|Concepts
+A liability is a present ___ of a business.|obligation|profit|asset|drawing|Concepts
+Owner's investment in the business is ___.|capital|expense|sales|discount|Concepts
+Goods bought for resale are recorded as ___.|purchases|equipment|capital|drawings|Books of account
+Goods sold in ordinary trading are ___.|sales|drawings|capital|liabilities|Books of account
+The book of original entry for credit sales is the sales ___.|day book|ledger|cash book|journal proper only|Subsidiary books
+The book of original entry for credit purchases is the purchases ___.|day book|ledger|cash book|petty cash book|Subsidiary books
+A cash book records cash and bank ___.|transactions|depreciation only|inventory only|capital only|Cash book
+A petty cash book records relatively ___ payments.|small|long-term|foreign only|credit sales|Petty cash
+The imprest system restores petty cash to a fixed ___.|float|profit|debt|asset value|Petty cash
+The left side of a ledger account is the ___ side.|debit|credit|balance|contra|Double entry
+The right side of a ledger account is the ___ side.|credit|debit|balance|contra|Double entry
+An increase in an asset is generally recorded as a ___.|debit|credit|contra only|narration|Double entry
+An increase in a liability is generally recorded as a ___.|credit|debit|discount|drawing|Double entry
+Owner brings ₦50,000 cash into business: debit cash and credit ___.|capital|sales|rent|purchases|Double entry
+Cash paid for rent: debit rent and credit ___.|cash|capital|sales|drawings|Double entry
+A trial balance lists ledger balances to check ___ equality.|debit-credit|assets-profit|sales-stock|income-cash|Trial balance
+A trial balance that agrees does not guarantee absence of ___ errors.|all|arithmetical only|posting only|balancing only|Errors
+An error of complete omission may ___ a trial balance.|not affect|always disagree with|double|cancel|Errors
+Depreciation allocates the cost of a non-current asset over its useful ___.|life|purchase day only|selling price|market share|Depreciation
+Straight-line depreciation gives a generally ___ annual charge.|equal|doubling|random|zero|Depreciation
+Asset cost ₦100,000, residual ₦10,000, life 5 years: annual straight-line depreciation ___.|₦18,000|₦20,000|₦22,000|₦10,000|Depreciation
+Gross profit equals net sales less cost of goods ___.|sold|ordered|returned|insured|Final accounts
+Net profit equals gross profit plus other income less ___.|expenses|capital|assets|drawings only|Final accounts
+Opening inventory ₦10,000, purchases ₦40,000, closing inventory ₦8,000: cost of goods sold ___.|₦42,000|₦58,000|₦32,000|₦48,000|Trading account
+Sales ₦80,000 and cost of goods sold ₦50,000: gross profit ___.|₦30,000|₦130,000|₦50,000|₦20,000|Trading account
+A statement of financial position shows assets, liabilities and equity at a ___.|particular date|whole decade only|sales meeting|future date only|Final accounts
+An expense incurred but unpaid is ___.|accrued expense|prepayment|income received|drawing|Adjustments
+An expense paid in advance is a ___.|prepayment|accrual|bad debt|depreciation|Adjustments
+A debt judged uncollectible is a ___ debt.|bad|capital|secured|floating|Receivables
+Discount allowed is an expense to the ___.|seller|buyer|bank only|auditor|Discounts
+Discount received is income to the ___.|buyer|seller|carrier|insurer|Discounts
+Bank reconciliation explains differences between cash book and bank ___.|statement|invoice|day book|stock card|Bank reconciliation
+An unpresented cheque is issued but not yet ___ by the bank.|paid|written|authorised|signed|Bank reconciliation
+A partnership appropriation account distributes profit among ___.|partners|customers|suppliers|tax officers|Partnership
+Drawings reduce owner's ___.|capital|liabilities|sales|purchases|Accounting equation
+Working capital equals current assets less current ___.|liabilities|income|drawings|sales|Ratios
+Current assets ₦60,000 and current liabilities ₦30,000 give current ratio ___.|2:1|1:2|3:1|1:1|Ratios
+`)
+};
+const BANK={"2026":REAL};
+const SUBJ=["Physics","Mathematics","Biology","Chemistry","Geography","Commerce","Principles of Accounts","Government","Literature in English","CRS","Economics","IRS"];
+const QUOTA=s=>s===ENG?60:40;
+const Q=(y,s)=>(BANK[y][s]||[]).slice(0,QUOTA(s));
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s),app=$("#app");
+$("#ic").href=LOGO;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+let S=null,C={name:"",id:""},Y={year:null,picks:[]},ce="";
+const steps=["Start","Instructions","Exam year","Mock"];
+const shell=(n,h)=>`<div class="wrap"><div class="brand"><img src="${LOGO}" alt="SIFL"><div><b>Senator Integrated Firm Limited</b><i>...Assured Success</i></div></div>
+<ol class="steps">${steps.map((s,k)=>`<li class="${k<n?"d":k==n?"on":""}"><span>${k+1}</span>${s}</li>`).join("")}</ol>${h}
+<footer>© ${new Date().getFullYear()} SIFL · Developed by <b>Emkay</b></footer></div>`;
+const band=p=>p>=75?["Excellent","#12a86b"]:p>=60?["Good","#2f7de1"]:p>=50?["Fair","#ff8a00"]:["Needs work","#e5383b"];
+
+function ask(h,y,cb){
+ const m=document.createElement("div");m.className="mod";
+ m.innerHTML=`<div class="mbox">${h}<div class="row"><button class="btn ghost" id="mn">Go back</button><button class="btn" id="my">${y}</button></div></div>`;
+ document.body.append(m);$("#mn").onclick=()=>m.remove();$("#my").onclick=()=>{m.remove();cb()};
+}
+
+/* ===== 1. start ===== */
+function pStart(){
+ const sv=load();
+ app.innerHTML=shell(0,`<div class="hero"><h1>JAMB CBT<br>Mock Practice</h1><p>Practise today. Succeed on exam day.</p></div>
+ ${sv&&sv.exam?`<div class="note"><b>Unfinished exam found</b><br>${esc(sv.name)} · ${esc(sv.id)} · Year ${sv.year}
+ <div class="row"><button class="btn" onclick="resume()">Resume exam</button><button class="btn ghost" onclick="wipe();pStart()">Discard it</button></div></div>`:""}
+ <div class="card"><label>Full name<input id="nm" autocomplete="off" placeholder="e.g. Okafor Chinedu" value="${esc(C.name)}"></label>
+ <label>ID number<input id="idn" autocomplete="off" placeholder="Your registration or ID number" value="${esc(C.id)}"></label>
+ <p class="err" id="err"></p><button class="btn big" onclick="toInst()">Continue</button></div>`);
+}
+function toInst(){
+ const n=$("#nm").value.trim(),i=$("#idn").value.trim();
+ if(n.length<3||i.length<3){$("#err").textContent="Enter your full name and ID number to continue.";return}
+ C={name:n,id:i};pInst();
+}
+
+/* ===== 2. instructions ===== */
+function pInst(){
+ app.innerHTML=shell(1,`<div class="card"><h2>Instructions</h2><ol class="ins">
+ <li>You will answer <b>Use of English</b> (60 questions) plus <b>three subjects</b> of your choice (40 questions each).</li>
+ <li>You have <b>2 hours</b>. The timer starts when you click Start exam and runs at the top right. The exam submits itself when time is up.</li>
+ <li>Click an option or press <b>A, B, C or D</b> to answer. Click your chosen option again to clear it. Press <b>N</b> for next and <b>P</b> for previous.</li>
+ <li>Use the <b>Navigator</b> to jump to any question. Orange numbers are answered.</li>
+ <li>The <b>Calculator</b> is in the top bar. <b>Hide question</b> blurs the question when you need privacy.</li>
+ <li>Your answers save automatically. After a power cut or a closed page, open this file in the same browser and choose <b>Resume exam</b>.</li>
+ <li>You may submit without answering every question. Unanswered questions score zero.</li>
+ <li>Right-click, copy and printing are disabled during the exam. Do not refresh the page.</li></ol>
+ <label class="ck"><input type="checkbox" id="rd" onchange="$('#go').disabled=!this.checked">I have read and understood the instructions</label>
+ <div class="row"><button class="btn ghost" onclick="pStart()">Back</button><button class="btn" id="go" disabled onclick="pYear()">Continue</button></div></div>`);
+}
+
+/* ===== 3. exam year ===== */
+function pYear(){
+ const yrs=Object.keys(BANK).sort().reverse();if(!Y.year)Y.year=yrs[0];
+ const subs=SUBJ;
+ app.innerHTML=shell(2,`<div class="card"><h2>Choose exam year</h2>
+ <div class="yrs">${yrs.map(y=>`<button class="yr ${y==Y.year?"on":""}" onclick="Y.year='${y}';Y.picks=[];pYear()">${y}</button>`).join("")}</div>
+ <h2>Choose 3 subjects</h2><div class="chips"><span class="chip on fx">${ENG} (compulsory)</span>
+ ${subs.map(s=>{const n=Q(Y.year,s).length;return`<button class="chip ${Y.picks.includes(s)?"on":""}" ${n?"":"disabled"} onclick="pickSub('${s}')">${s}${n?"":" (soon)"}</button>`}).join("")}</div>
+ <p class="err" id="err"></p><div class="row"><button class="btn ghost" onclick="pInst()">Back</button><button class="btn" onclick="begin()">Start exam</button></div></div>`);
+}
+function pickSub(s){
+ const i=Y.picks.indexOf(s);
+ if(i>=0)Y.picks.splice(i,1);else if(Y.picks.length<3)Y.picks.push(s);else{$("#err").textContent="You can only choose 3 subjects.";return}
+ pYear();
+}
+function begin(){
+ if(!Q(Y.year,ENG).length){$("#err").textContent="This year has no questions yet. Pick another year.";return}
+ if(Y.picks.length!==3){$("#err").textContent="Choose exactly 3 subjects to continue.";return}
+ S={name:C.name,id:C.id,year:Y.year,subs:[ENG,...Y.picks],ans:{},cur:0,i:0,left:MINUTES*60,exam:1};
+ S.end=Date.now()+S.left*1000;save();exam();
+}
+function resume(){S=load();S.end=Date.now()+S.left*1000;exam()}
+
+/* ===== 4. the mock ===== */
+function exam(){
+ document.body.classList.add("ex");
+ const s=S.subs[S.cur],qs=Q(S.year,s),q=qs[S.i],ak=s+"|"+S.i,hid=document.body.classList.contains("hq");
+ app.innerHTML=`<header class="top"><div class="who"><img src="${LOGO}" alt=""><div><b>${esc(S.name)}</b><span>ID: ${esc(S.id)} · Year ${S.year}</span></div></div>
+ <div class="tools"><button onclick="calc()">Calculator</button><button onclick="hideQ()">${hid?"Show question":"Hide question"}</button><span id="t"></span></div></header>
+ <nav class="tabs">${S.subs.map((x,k)=>`<button class="${k==S.cur?"on":""}" onclick="jump(${k},0)">${x}</button>`).join("")}</nav>
+ <main class="exm"><section class="qcard"><div class="qn">${s} · Question ${S.i+1} of ${qs.length}</div>
+ <div class="qbox"><p class="qt">${q.q}</p>${q.o.map((o,k)=>`<button class="opt ${S.ans[ak]===k?"sel":""}" onclick="pick(${k})"><b>${"ABCD"[k]}</b><span>${o}</span></button>`).join("")}</div>
+ <div class="bar"><button class="btn ghost" onclick="go(-1)">Previous</button><button class="btn ghost" onclick="go(1)">Next</button><button class="btn red" onclick="submit()">Submit exam</button></div></section>
+ <aside><details open><summary>Navigator</summary>${S.subs.map((x,j)=>`<p class="nt">${x}</p><div class="grid">${Q(S.year,x).map((_,k)=>`<button class="${j==S.cur&&k==S.i?"cur":""} ${S.ans[x+"|"+k]!=null?"done":""}" onclick="jump(${j},${k})">${k+1}</button>`).join("")}</div>`).join("")}
+ <p class="lg">Orange: answered · Outlined: current</p></details></aside></main>`;
+ tick();save();
+}
+const jump=(j,k)=>{S.cur=j;S.i=k;exam()};
+const hideQ=()=>{document.body.classList.toggle("hq");exam()};
+function pick(k){const a=S.subs[S.cur]+"|"+S.i;if(S.ans[a]===k)delete S.ans[a];else S.ans[a]=k;exam()}
+function go(d){
+ const n=Q(S.year,S.subs[S.cur]).length;
+ if(d>0){if(S.i<n-1)S.i++;else if(S.cur<S.subs.length-1){S.cur++;S.i=0}else return}
+ else{if(S.i>0)S.i--;else if(S.cur>0){S.cur--;S.i=Q(S.year,S.subs[S.cur]).length-1}else return}
+ exam();
+}
+function tick(){
+ if(!S||!S.exam)return;
+ S.left=Math.max(0,Math.round((S.end-Date.now())/1000));
+ const e=$("#t");
+ if(e){e.textContent=[S.left/3600|0,S.left/60%60|0,S.left%60].map(v=>String(v).padStart(2,"0")).join(":");e.className=S.left<600?"low":""}
+ if(!S.left)finish();
+}
+setInterval(()=>{tick();if(S&&S.exam&&S.left%5==0)save()},1000);
+function submit(){
+ let left=0;S.subs.forEach(s=>Q(S.year,s).forEach((_,k)=>{if(S.ans[s+"|"+k]==null)left++}));
+ ask(left?`<h3>Submit exam?</h3><p>You have <b>${left}</b> unanswered question${left>1?"s":""}. They will score zero.</p>`:`<h3>Submit exam?</h3><p>You have answered every question.</p>`,"Submit now",finish);
+}
+
+/* ===== calculator ===== */
+function calc(){
+ let c=$("#calc");if(c){c.remove();return}
+ c=document.createElement("div");c.id="calc";
+ c.innerHTML=`<div class="ch"><b>Calculator</b><button onclick="calc()" aria-label="Close">✕</button></div><input id="cd" readonly value="0">
+ <div class="kp">${["C","(",")","⌫","7","8","9","÷","4","5","6","×","1","2","3","−","0",".","^","+","√","%","x²","="].map(k=>`<button onclick="key('${k}')">${k}</button>`).join("")}</div>`;
+ document.body.append(c);
+}
+function key(k){
+ if(ce=="Error")ce="";
+ if(k=="C")ce="";
+ else if(k=="⌫")ce=ce.slice(0,-1);
+ else if(k=="√")ce+="√(";
+ else if(k=="x²")ce+="^2";
+ else if(k=="="){
+  try{
+   const e=ce.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-").replace(/\^/g,"**").replace(/√\(/g,"Math.sqrt(").replace(/%/g,"/100");
+   if(!/^[\d+\-*\/().\sMathsqrt]*$/.test(e))throw 0;
+   const r=Function("return "+e)();if(!isFinite(r))throw 0;ce=String(+r.toFixed(10));
+  }catch(x){ce="Error"}
+ }else ce+=k;
+ $("#cd").value=ce||"0";
+}
+
+/* ===== result ===== */
+const ring=(p,c,t)=>`<svg viewBox="0 0 44 44" width="58" height="58"><circle cx="22" cy="22" r="18" fill="none" stroke="#e8e8ee" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${p*1.131} 113.1" transform="rotate(-90 22 22)"/><text x="22" y="25.5" text-anchor="middle" font-size="10" font-weight="700" fill="#16161d">${t}</text></svg>`;
+function finish(){
+ S.exam=0;wipe();document.body.classList.remove("ex","hq");const cl=$("#calc");if(cl)cl.remove();
+ const R=S.subs.map(s=>{
+  const qs=Q(S.year,s),tp={},wr=[];let c=0;
+  qs.forEach((q,k)=>{const a=S.ans[s+"|"+k],ok=a===q.a,t=q.t||"General";
+   if(ok)c++;else wr.push({q,k,a});tp[t]=tp[t]||[0,0];tp[t][1]++;if(ok)tp[t][0]++});
+  return{s,c,n:qs.length,sc:Math.round(c/qs.length*100),tp,wr};
+ });
+ const tot=R.reduce((a,r)=>a+r.sc,0),pc=tot/4,bd=band(pc);
+ const tops=[];R.forEach(r=>Object.entries(r.tp).forEach(([t,v])=>tops.push({s:r.s,t,p:Math.round(v[0]/v[1]*100)})));
+ tops.sort((a,b)=>a.p-b.p);
+ const weak=tops.filter(x=>x.p<50);
+ const bars=R.map((r,k)=>{const h=r.sc*1.3,x=40+k*92;return`<rect x="${x}" y="${150-h}" width="56" height="${h}" rx="6" fill="${band(r.sc)[1]}"/><text x="${x+28}" y="${144-h}" text-anchor="middle" font-size="12" font-weight="700">${r.sc}</text><text x="${x+28}" y="168" text-anchor="middle" font-size="10">${r.s.replace("Use of ","").replace(" in English","").slice(0,11)}</text>`}).join("");
+ const fix=R.map(r=>r.wr.map(w=>`<div class="rv"><small>${r.s} · Question ${w.k+1}</small>${w.q.q}<br>Your answer: <b>${w.a==null?"Not answered":w.q.o[w.a]}</b> · Correct: <b>${w.q.o[w.q.a]}</b></div>`).join("")).join("");
+ const used=Math.round((MINUTES*60-S.left)/60);
+ app.innerHTML=`<div class="wrap"><div class="sheet" id="sheet">
+ <div class="rhead"><img src="${LOGO}" alt=""><div><b>Senator Integrated Firm Limited</b><br><i>...Assured Success</i></div><span>JAMB CBT Mock Result<br>Year ${S.year}</span></div>
+ <div class="rb"><div class="rid"><div>Candidate<b>${esc(S.name)}</b></div><div>ID number<b>${esc(S.id)}</b></div><div>Date<b>${new Date().toLocaleDateString()}</b></div><div>Time used<b>${used} min</b></div></div>
+ <div class="tot"><div><h2>${tot}<small> / 400</small></h2></div><div><b>${bd[0]}</b><br>Overall ${Math.round(pc)}%</div></div>
+ <table><tr><th>Subject</th><th>Correct</th><th>Score</th><th>Grade</th></tr>${R.map(r=>`<tr><td>${r.s}</td><td>${r.c} / ${r.n}</td><td>${r.sc} / 100</td><td style="color:${band(r.sc)[1]};font-weight:700">${band(r.sc)[0]}</td></tr>`).join("")}</table>
+ <h3>Exam excellence by subject</h3><svg viewBox="0 0 400 176" width="100%" role="img"><line x1="30" x2="390" y1="85" y2="85" stroke="#bbb" stroke-dasharray="4"/><text x="392" y="82" font-size="9" text-anchor="end" fill="#888">50%</text><line x1="30" x2="390" y1="150" y2="150" stroke="#888"/>${bars}</svg>
+ <h3>Topic strengths and weak spots</h3><p>${weak.length?`Focus your revision on: <b>${weak.slice(0,6).map(w=>w.t).join(", ")}</b>.`:"No weak spots found. Keep it up."}</p>
+ <div class="rings">${tops.map(t=>`<div class="tp ${t.p<50?"weak":""}">${ring(t.p,t.p<50?"#e5383b":t.p<75?"#ff8a00":"#12a86b",t.p+"%")}<div><b>${t.t}</b><small>${t.s}${t.p<50?" · Weak spot":""}</small></div></div>`).join("")}</div>
+ <h3>Corrections</h3>${fix||"<p>Every question was answered correctly.</p>"}
+ <p class="ft">Senator Integrated Firm Limited (SIFL) · Assured Success · Developed by Emkay</p></div></div>
+ <div class="row noprint"><button class="btn" onclick="print()">Print / Save as PDF</button><button class="btn ghost" onclick="dl()">Download copy</button><button class="btn ghost" onclick="home()">Back to home</button></div>
+ <footer class="noprint">© ${new Date().getFullYear()} SIFL · Developed by <b>Emkay</b></footer></div>`;
+ window.scrollTo(0,0);
+}
+function dl(){
+ const h=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>SIFL Mock Result</title><style>${$("style").textContent}</style></head><body class="paper"><div class="pg">${$("#sheet").outerHTML}</div></body></html>`;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));
+ a.download="SIFL-Mock-Result-"+S.name.replace(/[^\w]+/g,"-")+".html";a.click();
+}
+function home(){S=null;C={name:"",id:""};Y={year:null,picks:[]};pStart()}
+
+/* ===== protection ===== */
+addEventListener("contextmenu",e=>e.preventDefault());
+["copy","cut","dragstart","selectstart"].forEach(t=>addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("input,.sheet")))e.preventDefault()}));
+addEventListener("keydown",e=>{
+ const c=e.ctrlKey||e.metaKey,live=S&&S.exam;
+ if(e.key=="F12"||c&&(e.shiftKey||e.altKey)&&["KeyI","KeyJ","KeyC"].includes(e.code)||c&&["KeyU","KeyS"].includes(e.code)||live&&c&&e.code=="KeyP"){e.preventDefault();return}
+ if(!live||c||e.altKey||document.querySelector(".mod"))return;
+ const k=e.key.toLowerCase(),x="abcd".indexOf(k);
+ if(k.length==1&&x>=0)pick(x);
+ else if(k=="n"||k=="arrowright")go(1);
+ else if(k=="p"||k=="arrowleft")go(-1);
+ else if(k=="s")submit();
+},true);
+addEventListener("beforeunload",e=>{if(S&&S.exam){save();e.preventDefault();e.returnValue=""}});
+
+pStart();
+</script>
+</body>
+</html>
