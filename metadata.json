@@ -1,0 +1,6 @@
+{
+  "name": "Senators Integrated Firm Limited (SIFL)",
+  "description": "Corporate innovation hub, university admission consultancy, student gadgets & hostel marketplace, and free JAMB CBT tutorial portal for Nigerian students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

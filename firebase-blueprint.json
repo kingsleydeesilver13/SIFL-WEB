@@ -1,0 +1,489 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "SIFL platform user (Primary Admin, Partner Admin, Tutor, or Student)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "memberId": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 40 },
+        "role": { "type": "string", "enum": ["primary_admin", "partner_admin", "tutor", "student"] },
+        "isTutor": { "type": "boolean" },
+        "tutorStatus": { "type": "string", "enum": ["none", "pending", "approved", "partial", "rejected"] },
+        "tutorTier": { "type": "string", "enum": ["full", "partial"] },
+        "tutorCode": { "type": "string", "maxLength": 40 },
+        "departments": { "type": "array" },
+        "referralCode": { "type": "string", "maxLength": 40 },
+        "referredBy": { "type": "string", "maxLength": 40 },
+        "bonusMocks": { "type": "number" },
+        "attendanceCount": { "type": "number" },
+        "practiceCount": { "type": "number" },
+        "dailyPracticeDate": { "type": "string", "maxLength": 20 },
+        "dailyPracticeCount": { "type": "number" },
+        "jambYear": { "type": "number" },
+        "profileCode": { "type": "string", "maxLength": 40 },
+        "regNumber": { "type": "string", "maxLength": 40 },
+        "profileCodeLocked": { "type": "boolean" },
+        "regNumberLocked": { "type": "boolean" },
+        "expectedJambScore": { "type": "number" },
+        "realJambScore": { "type": "number" },
+        "realJambScoreUnlocked": { "type": "boolean" },
+        "completedMocks": { "type": "array" },
+        "disqualified": { "type": "boolean" },
+        "isBestStudent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "departments", "createdAt"]
+    },
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Trusted role lookup document for Primary and Partner Admins",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["primary_admin", "partner_admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Academic department configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 60 },
+        "code": { "type": "string", "maxLength": 10 },
+        "subjects": { "type": "array" },
+        "leadExecutive": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["id", "name", "code", "subjects"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "JAMB/WAEC examination subject",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "department"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "CBT practice and mock exam question",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "maxLength": 100 },
+        "examType": { "type": "string", "maxLength": 30 },
+        "year": { "type": "number" },
+        "mockNumber": { "type": "number" },
+        "prompt": { "type": "string", "maxLength": 2000 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 1500 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "department", "prompt", "options", "correctIndex", "createdAt"]
+    },
+    "MockExam": {
+      "title": "MockExam",
+      "description": "Scheduled CBT mock exam configuration",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "department": { "type": "string", "maxLength": 40 },
+        "subjects": { "type": "array" },
+        "durationMinutes": { "type": "number" },
+        "questionCountPerSubject": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "department", "subjects", "durationMinutes", "createdAt"]
+    },
+    "MockAttempt": {
+      "title": "MockAttempt",
+      "description": "Student mock exam attempt and score breakdown",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 40 },
+        "mockNumber": { "type": "number" },
+        "accessCodeUsed": { "type": "string", "maxLength": 40 },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "subjectScores": { "type": "object" },
+        "tabSwitches": { "type": "number" },
+        "autoSubmitted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "department", "score", "totalQuestions", "createdAt"]
+    },
+    "AccessCode": {
+      "title": "AccessCode",
+      "description": "Department-scoped access code for unlocking mock exams",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40, "pattern": "^SIFL-[A-Z]{3}-[0-9]{4}$" },
+        "department": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 160 },
+        "studentPhone": { "type": "string", "maxLength": 25 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "usedCount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "department", "studentName", "studentEmail", "active", "createdAt"]
+    },
+    "VirtualClass": {
+      "title": "VirtualClass",
+      "description": "Scheduled online tutorial session",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "department": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "tutorName": { "type": "string", "maxLength": 120 },
+        "meetingUrl": { "type": "string", "maxLength": 300 },
+        "scheduledFor": { "type": "string", "maxLength": 80 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "department", "subject", "tutorName", "scheduledFor", "createdAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Study PDF, past question pack, or lecture notes",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "department": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 80 },
+        "fileUrl": { "type": "string", "maxLength": 500 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "department", "subject", "fileUrl", "createdAt"]
+    },
+    "SiflService": {
+      "title": "SiflService",
+      "description": "Corporate service item editable via Primary Admin CMS",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 60 },
+        "order": { "type": "number" }
+      },
+      "required": ["title", "summary", "category"]
+    },
+    "SiflProject": {
+      "title": "SiflProject",
+      "description": "Student Innovation Lab project submission",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "department": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "department", "studentName", "studentUid", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Realtime notification for students or primary admin",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "recipientEmail": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 800 },
+        "type": { "type": "string", "maxLength": 40 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientEmail", "title", "message", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Student or parent support inquiry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 25 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "subject", "message", "status", "createdAt"]
+    },
+    "GlobalConfig": {
+      "title": "GlobalConfig",
+      "description": "Global platform configuration and Primary Admin CMS fields",
+      "type": "object",
+      "properties": {
+        "isMockEnabled": { "type": "boolean" },
+        "announcement": { "type": "string", "maxLength": 600 },
+        "heroHeadline": { "type": "string", "maxLength": 200 },
+        "heroSubheadline": { "type": "string", "maxLength": 500 },
+        "aboutSummary": { "type": "string", "maxLength": 1500 },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isMockEnabled"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Laptop and mobile gadget product listing",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 60 },
+        "priceNaira": { "type": "number" },
+        "specs": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "inStock": { "type": "boolean" }
+      },
+      "required": ["name", "category", "priceNaira", "inStock"]
+    },
+    "Hostel": {
+      "title": "Hostel",
+      "description": "Verified off-campus student hostel listing",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "campus": { "type": "string", "maxLength": 60 },
+        "pricePerYearNaira": { "type": "number" },
+        "roomType": { "type": "string", "maxLength": 80 },
+        "amenities": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "available": { "type": "boolean" }
+      },
+      "required": ["name", "campus", "pricePerYearNaira", "available"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Student referral tracking and reward status",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "maxLength": 128 },
+        "referralCode": { "type": "string", "maxLength": 40 },
+        "referredEmail": { "type": "string", "maxLength": 160 },
+        "referredUid": { "type": "string", "maxLength": 128 },
+        "rewardGranted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referralCode", "referredEmail", "createdAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Generated SIFL mock achievement certificate metadata",
+      "type": "object",
+      "properties": {
+        "certificateId": { "type": "string", "maxLength": 60 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 40 },
+        "mockNumber": { "type": "number" },
+        "isBestStudent": { "type": "boolean" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "issuedDate": { "type": "string", "maxLength": 40 },
+        "signedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certificateId", "userId", "studentName", "department", "score", "createdAt"]
+    },
+    "NewsBriefing": {
+      "title": "NewsBriefing",
+      "description": "JAMB meetings, institutional updates, WAEC syllabus changes, and Federal education news",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["jamb_meeting", "institution_news", "waec_syllabus", "fg_education_news"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 2500 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "eventDate": { "type": "string", "maxLength": 120 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "publishedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "title", "summary", "createdAt"]
+    },
+    "KnowledgeBaseItem": {
+      "title": "KnowledgeBaseItem",
+      "description": "University cut-off marks, requirements, and SIFL admission guidance",
+      "type": "object",
+      "properties": {
+        "institution": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 140 },
+        "content": { "type": "string", "maxLength": 3000 }
+      },
+      "required": ["institution", "topic", "content"]
+    },
+    "ParentReport": {
+      "title": "ParentReport",
+      "description": "Access-keyed sanitized student progress report for parents",
+      "type": "object",
+      "properties": {
+        "studentFirstName": { "type": "string", "maxLength": 80 },
+        "departments": { "type": "array" },
+        "attendanceCount": { "type": "number" },
+        "practiceCount": { "type": "number" },
+        "recentScores": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentFirstName", "departments", "recentScores"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Pre-provisioned Partner Admin or Tutor role awaiting first verified login",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["partner_admin", "tutor"] },
+        "isTutor": { "type": "boolean" },
+        "tutorStatus": { "type": "string", "enum": ["none", "pending", "approved", "partial", "rejected"] },
+        "tutorTier": { "type": "string", "enum": ["full", "partial"] },
+        "tutorCode": { "type": "string", "maxLength": 40 },
+        "departments": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role", "departments", "createdAt"]
+    },
+    "PhoneRegistry": {
+      "title": "PhoneRegistry",
+      "description": "Unique phone-to-UID lock to enforce compulsory phone numbers and prevent duplicate accounts",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "maxLength": 20 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and department memberships"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRegistry" },
+      "description": "Partner Admin and Primary Admin lookup registry"
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Academic department definitions"
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Exam subjects"
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "CBT practice and mock question bank"
+    },
+    "/mocks/{mockId}": {
+      "schema": { "$ref": "#/entities/MockExam" },
+      "description": "Mock exam configurations"
+    },
+    "/mockAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MockAttempt" },
+      "description": "Completed mock exam attempts"
+    },
+    "/accessCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/AccessCode" },
+      "description": "Department-scoped mock access codes"
+    },
+    "/virtualClasses/{classId}": {
+      "schema": { "$ref": "#/entities/VirtualClass" },
+      "description": "Scheduled virtual tutorial classes"
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/Material" },
+      "description": "Study materials and PDF packs"
+    },
+    "/sifl_services/{serviceId}": {
+      "schema": { "$ref": "#/entities/SiflService" },
+      "description": "Corporate services showcased on homepage"
+    },
+    "/sifl_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/SiflProject" },
+      "description": "Legacy project showcase"
+    },
+    "/sifl_news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsBriefing" },
+      "description": "Upcoming JAMB meetings, institutional updates, WAEC syllabus, and Federal Government education news"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Realtime notifications for students and primary admin"
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support requests"
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/GlobalConfig" },
+      "description": "Global platform state (isMockEnabled) and Primary Admin CMS copy"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Gadgets and laptops store catalog"
+    },
+    "/hostels/{hostelId}": {
+      "schema": { "$ref": "#/entities/Hostel" },
+      "description": "Student hostel listings"
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "Referral tracking records"
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued SIFL certificates"
+    },
+    "/knowledgeBase/{itemId}": {
+      "schema": { "$ref": "#/entities/KnowledgeBaseItem" },
+      "description": "AI Admission Chatbot knowledge base"
+    },
+    "/parentReports/{reportKey}": {
+      "schema": { "$ref": "#/entities/ParentReport" },
+      "description": "Code-keyed non-PII parent progress snapshots"
+    },
+    "/staffInvites/{inviteEmail}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Pre-assigned Admin or Tutor invitations automatically claimed on first verified sign-in"
+    },
+    "/phoneRegistry/{phoneKey}": {
+      "schema": { "$ref": "#/entities/PhoneRegistry" },
+      "description": "Unique phone registry preventing duplicate user accounts"
+    }
+  }
+}

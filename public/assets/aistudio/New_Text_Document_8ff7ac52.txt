@@ -1,0 +1,117 @@
+ wat to update thewebsite
+so in the mock exam 
+i want it to be controled this way 
+it should be loaded with 25 mocks (no repeated questions)
+now every time i open the mock it would be controled in a way that the first time it would be mock 1
+any body that didnt participate in mock one cant perticipate in mock two 
+so that menas if i open it today and 7 ppl did mock 1 then next time i open it those senven ppl would move to mock 2
+while othrs would just be starting mock 1
+and as from the practice
+aside from the normal tutors p[ractice test
+i want a full question bank where students can test them self on any subject covering any topics 
+the practice is 5 daily  if u finish the 5 till the next 12:00am b4 it would refresh another set of questions 
+
+u are free to set up the complet question bank and also if u need help from mem u are free to inform me 
+also i dont want it crashing
+
+also adjust it in a way the  website also
+
+i want it to be re edited any body added as admins can do what i the prmary admin is doing except adding other admins 
+
+
+only the primary admin can add admin 
+
+also please i want you to help me work on it
+
+
+change  the primary admin whatsapp number to 08169194039 the other one 07012385438 should be for calls
+
+also 
+
+Jubreel Hussein (Senator)
+Executive Director, Science
+
+BSc Industrial Chemistry
+
+07082475806
+
+and
+
+Jubreel Hassan (Senator)
+Executive Director, Commercial
+
+BSc Economics
+
+07081536128
+are in charge of 
+anything partaining to unilag, housing, university tutorials and gadgets 
+while 
+Odufuwa Qudus (Oladips)
+Technical Lead, Science
+
+BSc Mechanical Engineering
+
+09160788142
+
+s in charge ofanything graphics, branding, 
+logos, educational reforms and one on one conversation about academics 
+
+
+but u see Primary Admin · Arts
+
+Babajide Kingsley (Emkay)
+Primary Admin & Head of Arts
+
+Founder & Lead Admission Strategist, SIFL
+
+07012385438 / 08169194039
+as the primary admin he is balanced among all of them 
+anything jamb or putme of university infor mation it is tied to his number.
+for mentorship or guidiance u can messgae anyof them 
+pls dont showcase the primary admin on the dashboard just the his name and also position 
+
+
+in the login page everybody can sign in using goggle accout but after signing in 
+i want a small mennu where they either chose  if they are tutor or student and it must 
+be approved by any of the admins for u to be a tutor but student profile dont need to be proved 
+just log in or sing up then choos student simple
+
+after approving any tutor ther should be a tutor code sent to their notification after the welcome greetings 
+
+dont forget  admins can add tutor as well as tutor can sign up them selves also
+
+if the tutor bank is full just notify the person and log them in as partiall tutor where as they can only 
+set practice question but not over see all other tutors function
+
+tutors can dis qualify studens and also mark a student as BEST wich would refelct on the certificates
+
+the certificate would carry either mock1 or 2 or 15 or any of the mock sha
+
+dont mark anybody as the primary admin just write it neutrally
+ 
+also admins must be able to adjust the write ups on the page  as known before
+
+scrap up the innovation hub and replace it it upcoming jamb meetings, news from intitutions waec sylabus 
+
+fredral government news about education.
+
+
+
+in the student dash borad 
+
+create space for profiel code and registration number both which can be locked and opend by addmin also create space for them choosing whic year of jamb sarting from 2019 till 2031
+
+any student that chose any year lower that 2027 themwould not see any thing on theitr page only that they 
+would see  EXAM YEAR PASSED
+and if they chossed above this current potentioal jamb year wich is 2027 thayewould see EXAM YEAR UPCOMING  
+so u should undrerstand that it works with calander so that it can know the eact year in preparation for
+create a space for YOUR JAMB SCORE(1)  and also YOUR JAMB SCORE(2)
+(1) would be freely open for student to submit their expectation wich is compulsory and if it isnt filled they wont be able to do the mock 
+so when ev the mock result is out the page would compare it with their expectations and also tell them if they  are doing well or not
+while (2) would be locked by admin till when ever he opens it  then the page would compare the expectation with the overal mock perfermance and also the real jamb score .
+general calss is only english.
+
+
+
+
+
