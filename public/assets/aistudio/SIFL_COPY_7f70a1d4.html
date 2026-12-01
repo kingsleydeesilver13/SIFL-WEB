@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Emkay">
+<title>SIFL JAMB CBT Mock Practice</title>
+<link id="ic" rel="icon">
+<style>
+:root{--o:#ff8a00;--y:#ffc233;--k:#0a0a0d;--k2:#17171e;--k3:#262631;--mut:#a3a3b2;--ok:#12a86b;--bad:#e5383b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--k);color:#fff;font:16px/1.5 "Segoe UI",Tahoma,Verdana,sans-serif;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(620px 420px at 8% 0,rgba(255,138,0,.4),transparent),radial-gradient(520px 520px at 100% 100%,rgba(255,194,51,.25),transparent),radial-gradient(380px 300px at 92% 8%,rgba(255,90,0,.2),transparent)}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+h1,h2,h3{font-family:"Arial Black",Impact,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:760px;margin:auto;padding:20px 16px 8px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:96px}
+.brand b{display:block}
+.brand i{color:var(--o)}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:18px 0;font-size:13px;color:var(--mut)}
+.steps li{flex:1;display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:3px solid var(--k3)}
+.steps span{width:22px;height:22px;border-radius:50%;background:var(--k3);display:grid;place-items:center;font-size:12px;flex:none}
+.steps .d{border-color:var(--o);color:#fff}
+.steps .d span{background:var(--o);color:#000}
+.steps .on{border-color:var(--y);color:#fff}
+.steps .on span{background:linear-gradient(135deg,var(--o),var(--y));color:#000}
+.hero{margin:26px 0 20px}
+.hero h1{font-size:clamp(38px,10vw,68px)}
+.hero p{color:var(--y);font-size:18px;margin:10px 0 0;font-style:italic}
+.card{background:rgba(23,23,30,.88);border:1px solid #34343f;border-radius:16px;padding:22px;margin-bottom:16px}
+.card h2{font-size:24px;margin-bottom:12px}
+label{display:block;font-weight:600;margin-bottom:14px}
+input{width:100%;margin-top:6px;padding:13px 14px;border-radius:10px;border:2px solid #3a3a47;background:#0f0f14;color:#fff;font:inherit}
+input:focus{border-color:var(--o)}
+.err{color:#ff7b7d;min-height:1.5em;margin:0 0 8px}
+.btn{border:0;border-radius:10px;padding:12px 22px;font-weight:700;color:#0a0a0d;background:linear-gradient(135deg,var(--o),var(--y));box-shadow:0 6px 20px rgba(255,138,0,.35)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #4a4a58;box-shadow:none}
+.btn.big{width:100%;font-size:18px;padding:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{background:rgba(255,138,0,.14);border:2px solid var(--o);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.ins{padding-left:22px;margin:0}
+.ins li{margin-bottom:9px}
+.ck{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600}
+.ck input{width:22px;height:22px;margin:0;accent-color:var(--o)}
+.yrs,.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.yr,.chip{border:2px solid #3a3a47;background:#0f0f14;color:#fff;border-radius:12px}
+.yr{padding:14px 22px;font:900 22px "Arial Black",Impact,sans-serif}
+.chip{padding:9px 16px;border-radius:30px}
+.yr.on,.chip.on{border-color:var(--o);background:linear-gradient(135deg,var(--o),var(--y));color:#000;font-weight:700}
+.chip.fx{border-style:dashed;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:22px 0 14px}
+footer b{color:var(--o)}
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:3px solid var(--o);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px}
+.who{display:flex;gap:10px;align-items:center}
+.who img{height:36px}
+.who span{display:block;color:var(--mut);font-size:13px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools button{background:var(--k3);color:#fff;border:1px solid #4a4a58;border-radius:8px;padding:6px 12px}
+#t{background:linear-gradient(135deg,var(--o),var(--y));color:#000;font-weight:800;padding:6px 14px;border-radius:8px;font-variant-numeric:tabular-nums}
+#t.low{background:var(--bad);color:#fff;animation:p 1s infinite}
+@keyframes p{50%{opacity:.55}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 0;background:var(--k2)}
+.tabs button{padding:9px 16px;border:0;border-radius:10px 10px 0 0;background:var(--k3);color:#ddd;white-space:nowrap}
+.tabs .on{background:var(--o);color:#000;font-weight:700}
+.exm{display:flex;flex-wrap:wrap;gap:14px;padding:14px;max-width:1100px;margin:auto}
+.qcard{flex:1 1 420px;min-width:0;background:#fff;color:#16161d;border-radius:14px;padding:20px}
+.qn{color:#6a6a78;font-size:14px}
+.qt{font-size:19px;margin:10px 0 16px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:#16161d;border:2px solid #e1e1e8;border-radius:10px;padding:12px;margin-bottom:9px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:#fff1de;color:#b35400;display:grid;place-items:center}
+.opt.sel{border-color:var(--o);background:#fff4e6}
+.opt.sel b{background:var(--o);color:#000}
+.hq .qbox{filter:blur(10px);pointer-events:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bar .btn.red{margin-left:auto;background:var(--bad);color:#fff;box-shadow:none}
+.qcard .btn.ghost{color:#16161d;border-color:#c9c9d3}
+aside{flex:0 1 270px;background:var(--k2);border:1px solid #34343f;border-radius:14px;padding:12px;align-self:flex-start}
+summary{font-weight:700;cursor:pointer}
+.nt{margin:10px 0 6px;font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.grid button{height:36px;border-radius:8px;border:1px solid #4a4a58;background:var(--k3);color:#fff}
+.grid .done{background:var(--o);color:#000;border-color:var(--o)}
+.grid .cur{outline:3px solid #fff}
+.lg{font-size:12px;color:var(--mut);margin:10px 0 0}
+#calc{position:fixed;right:12px;bottom:12px;width:256px;background:#000;border:2px solid var(--o);border-radius:14px;padding:10px;z-index:20;box-shadow:0 10px 40px #000}
+.ch{display:flex;justify-content:space-between;align-items:center}
+.ch button{background:none;border:0;color:#fff;font-size:18px}
+#cd{text-align:right;font-size:24px;padding:8px;margin:8px 0;border-radius:8px;border:0;background:#15151b;color:var(--y)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kp button{padding:11px 0;border-radius:8px;border:0;background:var(--k3);color:#fff}
+.kp button:last-child{background:var(--o);color:#000}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:30;padding:16px}
+.mbox{background:var(--k2);border:2px solid var(--o);border-radius:16px;padding:22px;max-width:400px}
+.sheet{background:#fff;color:#16161d;border-radius:16px;overflow:hidden;-webkit-user-select:text;user-select:text}
+.rhead{background:#0a0a0d;color:#fff;display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:5px solid var(--o)}
+.rhead img{height:46px}
+.rhead i{color:var(--o)}
+.rhead span{margin-left:auto;font-size:13px;text-align:right}
+.rb{padding:18px}
+.rid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.rid div{background:#f5f5f8;border-radius:8px;padding:8px 10px;font-size:12px;color:#6a6a78}
+.rid b{display:block;color:#16161d;font-size:15px}
+.tot{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#ff8a00,#ffc233);border-radius:14px;padding:16px;color:#000;margin-bottom:8px}
+.tot h2{font-size:44px}
+.tot small{font-size:18px}
+.sheet h3{margin:22px 0 10px;font-size:17px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #e6e6ee;text-align:left;font-size:14px}
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tp{display:flex;gap:8px;align-items:center;border:2px solid #e6e6ee;border-radius:12px;padding:8px;font-size:13px}
+.tp.weak{border:2px dashed var(--bad);background:#fff1f1}
+.tp small{display:block;color:#6a6a78}
+.rv{border-left:4px solid var(--bad);padding:4px 12px;margin:10px 0;font-size:14px}
+.rv small{display:block;color:#6a6a78}
+.ft{text-align:center;color:#6a6a78;font-size:12px;margin:18px 0 0}
+.paper{background:#fff}
+.paper::before{display:none}
+.pg{max-width:800px;margin:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{
+body{background:#fff;color:#000}
+body::before{display:none}
+.noprint,.steps,.brand,footer{display:none}
+.wrap{padding:0;max-width:none}
+.sheet{border-radius:0}
+body.ex{display:none}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h3,.rv,.tp,.tot{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* SIFL JAMB CBT Mock - developed by Emkay */
+const LOGO="data:image/png;base64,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";
+const MINUTES=120,KEY="sifl_mock_v1",ENG="Use of English";
+
+/* ===== QUESTION BANK =====
+   BANK[year][subject] = [{q:"Question",o:["A","B","C","D"],a:indexOfCorrect,t:"Topic"}]
+   Replace the sample sets below with the real questions for each year. */
+const SAMPLE={
+"Use of English":[
+{q:"Choose the word nearest in meaning to 'ephemeral'.",o:["Lasting","Short-lived","Ancient","Harmful"],a:1,t:"Vocabulary"},
+{q:"Neither the teacher nor the students ___ present.",o:["was","were","is","has been"],a:1,t:"Grammar"},
+{q:"The idiom 'to kick the bucket' means ___.",o:["to die","to fight","to travel","to fail"],a:0,t:"Idioms"},
+{"Choose the word nearest in meaning to <i>meticulous</i>.","careless","thorough","hasty","ordinary",1},
+{"Choose the word opposite in meaning to <i>scarce</i>.","rare","limited","abundant","meagre",2},
+{"If I ___ you, I would accept the offer.","am","was","were","be",2},
+{"The principal, as well as the teachers, ___ present.","were","are","have been","was",3},
+{"Choose the option that best completes: He has lived here ___ 2020.","for","since","from","by",1},
+{"The idiom 'to spill the beans' means to ___.","waste food","reveal a secret","make trouble","leave hurriedly",1},
+{"Choose the correctly spelt word.","accomodation","acommodation","accommodation","accommmodation",2},
+{"The plural of 'criterion' is ___.","criterions","criteria","criterias","criterion",1},
+{"Choose the word nearest in meaning to <i>obsolete</i>.","modern","outdated","expensive","useful",1},
+{"Choose the word opposite in meaning to <i>hostile</i>.","aggressive","friendly","violent","bitter",1},
+{"Neither the boys nor their teacher ___ late.","were","are","was","have",2},
+{"A person who cannot read or write is ___.","illegible","illiterate","ineligible","immature",1},
+{"'The news took everyone by surprise' means the news was ___.","expected","shocking","delayed","false",1},
+{"Select the option with the correct concord: Each of the players ___ a medal.","receive","receives","receiving","have received",1},
+{"The expression 'once in a blue moon' means ___.","every month","very rarely","at night","suddenly",1},
+{"Choose the nearest meaning of <i>candid</i>.","frank","secretive","proud","doubtful",0},
+{"Choose the opposite of <i>expand</i>.","extend","enlarge","contract","increase",2},
+{"The students were warned not to ___ the rules.","break","broke","breaking","broken",0},
+{"Which word has the same vowel sound as <i>seat</i>?","said","sit","beat","set",2},
+{"Which word has the opposite meaning of <i>lenient</i>?","strict","kind","gentle","merciful",0},
+{"A 'red-letter day' is a day that is ___.","dangerous","memorable","rainy","unfortunate",1},
+{"Choose the correctly punctuated sentence.","However I agreed.","However, I agreed.","However I, agreed.","However; I agreed",1},
+{"He succeeded ___ hard work.","through","although","despite of","because",0},
+{"The committee has ___ its report.","submit","submitted","submitting","submits",1},
+{"Choose the word nearest in meaning to <i>prudent</i>.","wise","reckless","noisy","weak",0},
+{"The chairman and secretary ___ arrived.","has","have","was","is",1},
+{"I prefer tea ___ coffee.","than","to","for","with",1},
+{"'To hit the nail on the head' means to ___.","miss the point","be exactly right","work with tools","be angry",1},
+{"Choose the correctly spelt word.","separate","seperate","seperrate","separete",0},
+{"The man, together with his sons, ___ gone.","have","are","has","were",2},
+{"Choose the opposite of <i>transparent</i>.","clear","obvious","opaque","bright",2},
+{"She is one of the girls who ___ always punctual.","is","are","was","has",1},
+{"Choose the nearest meaning of <i>reluctant</i>.","unwilling","eager","happy","ready",0},
+{"The expression 'under the weather' means ___.","outside","unwell","confused","successful",1},
+{"No sooner had he arrived ___ the rain started.","when","than","then","and",1},
+{"The news ___ surprising.","were","are","was","have",2},
+{"Choose the word opposite to <i>generous</i>.","liberal","kind","stingy","helpful",2},
+{"The manager asked whether the workers ___ finished.","has","have","had","having",2},
+{"A speech delivered without preparation is ___.","extempore","extensive","external","exempt",0},
+{"Choose the nearest meaning of <i>vital</i>.","essential","minor","optional","weak",0},
+{"'Bite the bullet' means to ___.","eat quickly","face a difficult situation bravely","fight physically","avoid danger",1},
+{"The furniture ___ very expensive.","are","were","is","have",2},
+{"If he had studied, he ___ passed.","will have","would have","would","can",1},
+{"Choose the word nearest in meaning to <i>hostile</i>.","friendly","unfriendly","peaceful","calm",1},
+{"She is good ___ Mathematics.","in","at","on","with",1},
+{"The boys congratulated ___ on their success.","themselves","theirselves","themself","their self",0},
+{"Choose the opposite of <i>ancient</i>.","old","antique","modern","former",2},
+{"The teacher said that honesty ___ the best policy.","are","were","is","have",2},
+{"A person who loves mankind is a ___.","misanthrope","philanthropist","tyrant","pessimist",1},
+{"Choose the nearest meaning of <i>commence</i>.","finish","begin","delay","cancel",1},
+{"'A blessing in disguise' is ___.","a hidden benefit","an obvious curse","a public reward","a false promise",0},
+{"The cattle ___ grazing in the field.","is","was","are","has",2},
+{"Choose the opposite of <i>mandatory</i>.","compulsory","optional","necessary","binding",1},
+{"The boy was accused ___ stealing.","for","of","with","by",1},
+{"Choose the word that rhymes with <i>light</i>.","late","lit","might","let",2},
+{"She has been working here ___ five years.","since","for","from","at",1},
+{"'Keep an eye on' means to ___.","watch carefully","ignore","attack","decorate",0},
+{"The police ___ investigating the matter.","is","was","are","has",2},
+{"Choose the correctly spelt word.","priviledge","privilege","privelege","privilage",1},
+{"Choose the nearest meaning of <i>abate</i>.","increase","reduce","repeat","announce",1},
+{"He is senior ___ me.","than","to","from","with",1},
+{"The idiom 'burn the midnight oil' means to ___.","waste fuel","work late into the night","start a fire","sleep deeply",1},
+{"Mathematics ___ my favourite subject.","are","were","is","have",2},
+{"Choose the opposite of <i>optimistic</i>.","hopeful","pessimistic","cheerful","confident",1},
+{"The woman whose children won the prize ___ proud.","were","are","was","have",2},
+{"Choose the nearest meaning of <i>concise</i>.","brief","confusing","lengthy","unclear",0},
+{"He arrived ___ the airport before noon.","at","on","in","to",0},
+{"'A storm in a teacup' refers to ___.","a major disaster","a small matter made unnecessarily serious","bad weather","a celebration",1},
+{"The doctor advised him to refrain ___ smoking.","at","from","with","by",1},
+{"Choose the opposite of <i>inferior</i>.","lower","superior","smaller","weaker",1},
+{"The news was too good ___ be true.","for","to","that","than",1},
+{"Choose the word nearest in meaning to <i>arduous</i>.","easy","difficult","pleasant","short",1},
+{"The number of students ___ increasing.","are","were","is","have",2},
+{"He would rather walk ___ take a bus.","than","to","from","over",0},
+{"'At loggerheads' means ___.","in agreement","in serious disagreement","at work","in silence",1},
+{"Choose the correctly spelt word.","maintenance","maintainance","maintenence","maintanance",0},
+{"The children enjoyed ___ at the party.","theirselves","themselves","themself","theirself",1},
+{"Choose the opposite of <i>permanent</i>.","lasting","temporary","fixed","stable",1},
+{"She insisted ___ paying the bill.","on","in","at","for",0},
+{"A person who speaks many languages is a ___.","linguist","monolingual","illiterate","novice",0},
+{"The idiom 'cut corners' means to ___.","take shortcuts, often improperly","cut paper","walk around","decorate",0},
+{"Either the teacher or the students ___ responsible.","is","are","was","has",1},
+{"Choose the nearest meaning of <i>amiable</i>.","pleasant","hostile","arrogant","silent",0},
+{"He has no regard ___ the rules.","for","on","at","with",0},
+{"Choose the opposite of <i>artificial</i>.","synthetic","natural","false","made",1},
+{"The boy denied ___ the window.","break","to break","breaking","broke",2},
+{"'A leopard cannot change its spots' suggests that ___.","people easily change","basic character is difficult to change","animals change colour","luck is permanent",1},
+{"Choose the nearest meaning of <i>versatile</i>.","limited","adaptable","fragile","careless",1},
+{"The lecturer, with his assistants, ___ coming.","are","were","is","have",2},
+{"Choose the opposite of <i>explicit</i>.","clear","direct","implicit","plain",2},
+{"She is accustomed ___ waking early.","with","to","for","at",1},
+{"'Throw in the towel' means to ___.","celebrate","give up","fight harder","start afresh",1},
+{"Choose the correctly spelt word.","entrepreneur","enterpreneur","entreprenur","entreprenuer",0},
+{"The committee members ___ divided in their opinions.","is","was","are","has",2},
+{"Choose the nearest meaning of <i>impartial</i>.","biased","fair","angry","careless",1},
+{"He is capable ___ solving the problem.","to","of","for","with",1},
+{"Choose the opposite of <i>scarcity</i>.","poverty","abundance","shortage","lack",1},
+{"The idiom 'read between the lines' means to ___.","read aloud","find the hidden meaning","skip a paragraph","memorise words",1},
+{"The quality of the products ___ improved.","have","has","are","were",1},
+{"Choose the nearest meaning of <i>elated</i>.","very happy","very sad","angry","tired",0},
+{"She arrived late, ___ she was admitted.","because","but","so","unless",1},
+{"Choose the opposite of <i>rigid</i>.","stiff","flexible","hard","fixed",1},
+{"The students were asked to hand ___ their scripts.","in","on","at","to",0},
+{"'Break the ice' means to ___.","start a friendly conversation","damage something","end a meeting","cause fear",0},
+{"He is responsible ___ the project.","for","of","to","at",0}
+]
+"Mathematics":[
+{q:"Solve for x: 2x + 5 = 17.",o:["5","6","7","8"],a:1,t:"Algebra"},
+{q:"What is the sum of the interior angles of a hexagon?",o:["540°","720°","900°","1080°"],a:1,t:"Geometry"},
+{q:"If y = 3x², find dy/dx when x = 2.",o:["6","12","18","24"],a:1,t:"Calculus"}],
+"Physics":[
+{q:"The SI unit of force is the ___.",o:["Joule","Newton","Watt","Pascal"],a:1,t:"Mechanics"},
+{q:"Which equation represents Ohm's law?",o:["V = I/R","V = IR","V = R/I","V = I + R"],a:1,t:"Electricity"},
+{q:"Light travels fastest in ___.",o:["glass","water","a vacuum","air"],a:2,t:"Waves"}],
+"Chemistry":[
+{q:"What is the atomic number of carbon?",o:["4","6","8","12"],a:1,t:"Atomic structure"},
+{q:"What is the pH of a neutral solution at 25°C?",o:["0","7","10","14"],a:1,t:"Acids and bases"},
+{q:"Avogadro's number is approximately ___.",o:["6.02 × 10²³","6.02 × 10³²","3.01 × 10²³","1.6 × 10⁻¹⁹"],a:0,t:"Mole concept"}],
+"Biology":[
+{q:"Which organelle is known as the powerhouse of the cell?",o:["Nucleus","Mitochondrion","Ribosome","Vacuole"],a:1,t:"Cell biology"},
+{q:"Which blood cells fight infection?",o:["Red blood cells","White blood cells","Platelets","Plasma"],a:1,t:"Blood"},
+{q:"The basic unit of heredity is the ___.",o:["chromosome","gene","cell","tissue"],a:1,t:"Genetics"}]
+};
+const BANK={"2025":SAMPLE,"2024":SAMPLE,"2023":SAMPLE};
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s),app=$("#app");
+$("#ic").href=LOGO;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+let S=null,C={name:"",id:""},Y={year:null,picks:[]},ce="";
+const steps=["Start","Instructions","Exam year","Mock"];
+const shell=(n,h)=>`<div class="wrap"><div class="brand"><img src="${LOGO}" alt="SIFL"><div><b>Senator Integrated Firm Limited</b><i>...Assured Success</i></div></div>
+<ol class="steps">${steps.map((s,k)=>`<li class="${k<n?"d":k==n?"on":""}"><span>${k+1}</span>${s}</li>`).join("")}</ol>${h}
+<footer>© ${new Date().getFullYear()} SIFL · Developed by <b>Emkay</b></footer></div>`;
+const band=p=>p>=75?["Excellent","#12a86b"]:p>=60?["Good","#2f7de1"]:p>=50?["Fair","#ff8a00"]:["Needs work","#e5383b"];
+
+function ask(h,y,cb){
+ const m=document.createElement("div");m.className="mod";
+ m.innerHTML=`<div class="mbox">${h}<div class="row"><button class="btn ghost" id="mn">Go back</button><button class="btn" id="my">${y}</button></div></div>`;
+ document.body.append(m);$("#mn").onclick=()=>m.remove();$("#my").onclick=()=>{m.remove();cb()};
+}
+
+/* ===== 1. start ===== */
+function pStart(){
+ const sv=load();
+ app.innerHTML=shell(0,`<div class="hero"><h1>JAMB CBT<br>Mock Practice</h1><p>Practise today. Succeed on exam day.</p></div>
+ ${sv&&sv.exam?`<div class="note"><b>Unfinished exam found</b><br>${esc(sv.name)} · ${esc(sv.id)} · Year ${sv.year}
+ <div class="row"><button class="btn" onclick="resume()">Resume exam</button><button class="btn ghost" onclick="wipe();pStart()">Discard it</button></div></div>`:""}
+ <div class="card"><label>Full name<input id="nm" autocomplete="off" placeholder="e.g. Okafor Chinedu" value="${esc(C.name)}"></label>
+ <label>ID number<input id="idn" autocomplete="off" placeholder="Your registration or ID number" value="${esc(C.id)}"></label>
+ <p class="err" id="err"></p><button class="btn big" onclick="toInst()">Continue</button></div>`);
+}
+function toInst(){
+ const n=$("#nm").value.trim(),i=$("#idn").value.trim();
+ if(n.length<3||i.length<3){$("#err").textContent="Enter your full name and ID number to continue.";return}
+ C={name:n,id:i};pInst();
+}
+
+/* ===== 2. instructions ===== */
+function pInst(){
+ app.innerHTML=shell(1,`<div class="card"><h2>Instructions</h2><ol class="ins">
+ <li>You will answer <b>Use of English</b> plus <b>three subjects</b> of your choice.</li>
+ <li>You have <b>2 hours</b>. The timer starts when you click Start exam and runs at the top right. The exam submits itself when time is up.</li>
+ <li>Click an option or press <b>A, B, C or D</b> to answer. Click your chosen option again to clear it. Press <b>N</b> for next and <b>P</b> for previous.</li>
+ <li>Use the <b>Navigator</b> to jump to any question. Orange numbers are answered.</li>
+ <li>The <b>Calculator</b> is in the top bar. <b>Hide question</b> blurs the question when you need privacy.</li>
+ <li>Your answers save automatically. After a power cut or a closed page, open this file in the same browser and choose <b>Resume exam</b>.</li>
+ <li>You may submit without answering every question. Unanswered questions score zero.</li>
+ <li>Right-click, copy and printing are disabled during the exam. Do not refresh the page.</li></ol>
+ <label class="ck"><input type="checkbox" id="rd" onchange="$('#go').disabled=!this.checked">I have read and understood the instructions</label>
+ <div class="row"><button class="btn ghost" onclick="pStart()">Back</button><button class="btn" id="go" disabled onclick="pYear()">Continue</button></div></div>`);
+}
+
+/* ===== 3. exam year ===== */
+function pYear(){
+ const yrs=Object.keys(BANK).sort().reverse();if(!Y.year)Y.year=yrs[0];
+ const subs=Object.keys(BANK[Y.year]).filter(s=>s!==ENG);
+ app.innerHTML=shell(2,`<div class="card"><h2>Choose exam year</h2>
+ <div class="yrs">${yrs.map(y=>`<button class="yr ${y==Y.year?"on":""}" onclick="Y.year='${y}';Y.picks=[];pYear()">${y}</button>`).join("")}</div>
+ <h2>Choose 3 subjects</h2><div class="chips"><span class="chip on fx">${ENG} (compulsory)</span>
+ ${subs.map(s=>`<button class="chip ${Y.picks.includes(s)?"on":""}" onclick="pickSub('${s}')">${s}</button>`).join("")}</div>
+ <p class="err" id="err"></p><div class="row"><button class="btn ghost" onclick="pInst()">Back</button><button class="btn" onclick="begin()">Start exam</button></div></div>`);
+}
+function pickSub(s){
+ const i=Y.picks.indexOf(s);
+ if(i>=0)Y.picks.splice(i,1);else if(Y.picks.length<3)Y.picks.push(s);else{$("#err").textContent="You can only choose 3 subjects.";return}
+ pYear();
+}
+function begin(){
+ if(Y.picks.length!==3){$("#err").textContent="Choose exactly 3 subjects to continue.";return}
+ S={name:C.name,id:C.id,year:Y.year,subs:[ENG,...Y.picks],ans:{},cur:0,i:0,left:MINUTES*60,exam:1};
+ S.end=Date.now()+S.left*1000;save();exam();
+}
+function resume(){S=load();S.end=Date.now()+S.left*1000;exam()}
+
+/* ===== 4. the mock ===== */
+function exam(){
+ document.body.classList.add("ex");
+ const s=S.subs[S.cur],qs=BANK[S.year][s],q=qs[S.i],ak=s+"|"+S.i,hid=document.body.classList.contains("hq");
+ app.innerHTML=`<header class="top"><div class="who"><img src="${LOGO}" alt=""><div><b>${esc(S.name)}</b><span>ID: ${esc(S.id)} · Year ${S.year}</span></div></div>
+ <div class="tools"><button onclick="calc()">Calculator</button><button onclick="hideQ()">${hid?"Show question":"Hide question"}</button><span id="t"></span></div></header>
+ <nav class="tabs">${S.subs.map((x,k)=>`<button class="${k==S.cur?"on":""}" onclick="jump(${k},0)">${x}</button>`).join("")}</nav>
+ <main class="exm"><section class="qcard"><div class="qn">${s} · Question ${S.i+1} of ${qs.length}</div>
+ <div class="qbox"><p class="qt">${q.q}</p>${q.o.map((o,k)=>`<button class="opt ${S.ans[ak]===k?"sel":""}" onclick="pick(${k})"><b>${"ABCD"[k]}</b><span>${o}</span></button>`).join("")}</div>
+ <div class="bar"><button class="btn ghost" onclick="go(-1)">Previous</button><button class="btn ghost" onclick="go(1)">Next</button><button class="btn red" onclick="submit()">Submit exam</button></div></section>
+ <aside><details open><summary>Navigator</summary>${S.subs.map((x,j)=>`<p class="nt">${x}</p><div class="grid">${BANK[S.year][x].map((_,k)=>`<button class="${j==S.cur&&k==S.i?"cur":""} ${S.ans[x+"|"+k]!=null?"done":""}" onclick="jump(${j},${k})">${k+1}</button>`).join("")}</div>`).join("")}
+ <p class="lg">Orange: answered · Outlined: current</p></details></aside></main>`;
+ tick();save();
+}
+const jump=(j,k)=>{S.cur=j;S.i=k;exam()};
+const hideQ=()=>{document.body.classList.toggle("hq");exam()};
+function pick(k){const a=S.subs[S.cur]+"|"+S.i;if(S.ans[a]===k)delete S.ans[a];else S.ans[a]=k;exam()}
+function go(d){
+ const n=BANK[S.year][S.subs[S.cur]].length;
+ if(d>0){if(S.i<n-1)S.i++;else if(S.cur<S.subs.length-1){S.cur++;S.i=0}else return}
+ else{if(S.i>0)S.i--;else if(S.cur>0){S.cur--;S.i=BANK[S.year][S.subs[S.cur]].length-1}else return}
+ exam();
+}
+function tick(){
+ if(!S||!S.exam)return;
+ S.left=Math.max(0,Math.round((S.end-Date.now())/1000));
+ const e=$("#t");
+ if(e){e.textContent=[S.left/3600|0,S.left/60%60|0,S.left%60].map(v=>String(v).padStart(2,"0")).join(":");e.className=S.left<600?"low":""}
+ if(!S.left)finish();
+}
+setInterval(()=>{tick();if(S&&S.exam&&S.left%5==0)save()},1000);
+function submit(){
+ let left=0;S.subs.forEach(s=>BANK[S.year][s].forEach((_,k)=>{if(S.ans[s+"|"+k]==null)left++}));
+ ask(left?`<h3>Submit exam?</h3><p>You have <b>${left}</b> unanswered question${left>1?"s":""}. They will score zero.</p>`:`<h3>Submit exam?</h3><p>You have answered every question.</p>`,"Submit now",finish);
+}
+
+/* ===== calculator ===== */
+function calc(){
+ let c=$("#calc");if(c){c.remove();return}
+ c=document.createElement("div");c.id="calc";
+ c.innerHTML=`<div class="ch"><b>Calculator</b><button onclick="calc()" aria-label="Close">✕</button></div><input id="cd" readonly value="0">
+ <div class="kp">${["C","(",")","⌫","7","8","9","÷","4","5","6","×","1","2","3","−","0",".","^","+","√","%","x²","="].map(k=>`<button onclick="key('${k}')">${k}</button>`).join("")}</div>`;
+ document.body.append(c);
+}
+function key(k){
+ if(ce=="Error")ce="";
+ if(k=="C")ce="";
+ else if(k=="⌫")ce=ce.slice(0,-1);
+ else if(k=="√")ce+="√(";
+ else if(k=="x²")ce+="^2";
+ else if(k=="="){
+  try{
+   const e=ce.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-").replace(/\^/g,"**").replace(/√\(/g,"Math.sqrt(").replace(/%/g,"/100");
+   if(!/^[\d+\-*\/().\sMathsqrt]*$/.test(e))throw 0;
+   const r=Function("return "+e)();if(!isFinite(r))throw 0;ce=String(+r.toFixed(10));
+  }catch(x){ce="Error"}
+ }else ce+=k;
+ $("#cd").value=ce||"0";
+}
+
+/* ===== result ===== */
+const ring=(p,c,t)=>`<svg viewBox="0 0 44 44" width="58" height="58"><circle cx="22" cy="22" r="18" fill="none" stroke="#e8e8ee" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${p*1.131} 113.1" transform="rotate(-90 22 22)"/><text x="22" y="25.5" text-anchor="middle" font-size="10" font-weight="700" fill="#16161d">${t}</text></svg>`;
+function finish(){
+ S.exam=0;wipe();document.body.classList.remove("ex","hq");const cl=$("#calc");if(cl)cl.remove();
+ const R=S.subs.map(s=>{
+  const qs=BANK[S.year][s],tp={},wr=[];let c=0;
+  qs.forEach((q,k)=>{const a=S.ans[s+"|"+k],ok=a===q.a,t=q.t||"General";
+   if(ok)c++;else wr.push({q,k,a});tp[t]=tp[t]||[0,0];tp[t][1]++;if(ok)tp[t][0]++});
+  return{s,c,n:qs.length,sc:Math.round(c/qs.length*100),tp,wr};
+ });
+ const tot=R.reduce((a,r)=>a+r.sc,0),pc=tot/4,bd=band(pc);
+ const tops=[];R.forEach(r=>Object.entries(r.tp).forEach(([t,v])=>tops.push({s:r.s,t,p:Math.round(v[0]/v[1]*100)})));
+ tops.sort((a,b)=>a.p-b.p);
+ const weak=tops.filter(x=>x.p<50);
+ const bars=R.map((r,k)=>{const h=r.sc*1.3,x=40+k*92;return`<rect x="${x}" y="${150-h}" width="56" height="${h}" rx="6" fill="${band(r.sc)[1]}"/><text x="${x+28}" y="${144-h}" text-anchor="middle" font-size="12" font-weight="700">${r.sc}</text><text x="${x+28}" y="168" text-anchor="middle" font-size="10">${r.s.replace("Use of ","").slice(0,11)}</text>`}).join("");
+ const fix=R.map(r=>r.wr.map(w=>`<div class="rv"><small>${r.s} · Question ${w.k+1}</small>${w.q.q}<br>Your answer: <b>${w.a==null?"Not answered":w.q.o[w.a]}</b> · Correct: <b>${w.q.o[w.q.a]}</b></div>`).join("")).join("");
+ const used=Math.round((MINUTES*60-S.left)/60);
+ app.innerHTML=`<div class="wrap"><div class="sheet" id="sheet">
+ <div class="rhead"><img src="${LOGO}" alt=""><div><b>Senator Integrated Firm Limited</b><br><i>...Assured Success</i></div><span>JAMB CBT Mock Result<br>Year ${S.year}</span></div>
+ <div class="rb"><div class="rid"><div>Candidate<b>${esc(S.name)}</b></div><div>ID number<b>${esc(S.id)}</b></div><div>Date<b>${new Date().toLocaleDateString()}</b></div><div>Time used<b>${used} min</b></div></div>
+ <div class="tot"><div><h2>${tot}<small> / 400</small></h2></div><div><b>${bd[0]}</b><br>Overall ${Math.round(pc)}%</div></div>
+ <table><tr><th>Subject</th><th>Correct</th><th>Score</th><th>Grade</th></tr>${R.map(r=>`<tr><td>${r.s}</td><td>${r.c} / ${r.n}</td><td>${r.sc} / 100</td><td style="color:${band(r.sc)[1]};font-weight:700">${band(r.sc)[0]}</td></tr>`).join("")}</table>
+ <h3>Exam excellence by subject</h3><svg viewBox="0 0 400 176" width="100%" role="img"><line x1="30" x2="390" y1="85" y2="85" stroke="#bbb" stroke-dasharray="4"/><text x="392" y="82" font-size="9" text-anchor="end" fill="#888">50%</text><line x1="30" x2="390" y1="150" y2="150" stroke="#888"/>${bars}</svg>
+ <h3>Topic strengths and weak spots</h3><p>${weak.length?`Focus your revision on: <b>${weak.slice(0,6).map(w=>w.t).join(", ")}</b>.`:"No weak spots found. Keep it up."}</p>
+ <div class="rings">${tops.map(t=>`<div class="tp ${t.p<50?"weak":""}">${ring(t.p,t.p<50?"#e5383b":t.p<75?"#ff8a00":"#12a86b",t.p+"%")}<div><b>${t.t}</b><small>${t.s}${t.p<50?" · Weak spot":""}</small></div></div>`).join("")}</div>
+ <h3>Corrections</h3>${fix||"<p>Every question was answered correctly.</p>"}
+ <p class="ft">Senator Integrated Firm Limited (SIFL) · Assured Success · Developed by Emkay</p></div></div>
+ <div class="row noprint"><button class="btn" onclick="print()">Print / Save as PDF</button><button class="btn ghost" onclick="dl()">Download copy</button><button class="btn ghost" onclick="home()">Back to home</button></div>
+ <footer class="noprint">© ${new Date().getFullYear()} SIFL · Developed by <b>Emkay</b></footer></div>`;
+ window.scrollTo(0,0);
+}
+function dl(){
+ const h=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>SIFL Mock Result</title><style>${$("style").textContent}</style></head><body class="paper"><div class="pg">${$("#sheet").outerHTML}</div></body></html>`;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));
+ a.download="SIFL-Mock-Result-"+S.name.replace(/[^\w]+/g,"-")+".html";a.click();
+}
+function home(){S=null;C={name:"",id:""};Y={year:null,picks:[]};pStart()}
+
+/* ===== protection ===== */
+addEventListener("contextmenu",e=>e.preventDefault());
+["copy","cut","dragstart","selectstart"].forEach(t=>addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("input,.sheet")))e.preventDefault()}));
+addEventListener("keydown",e=>{
+ const c=e.ctrlKey||e.metaKey,live=S&&S.exam;
+ if(e.key=="F12"||c&&(e.shiftKey||e.altKey)&&["KeyI","KeyJ","KeyC"].includes(e.code)||c&&["KeyU","KeyS"].includes(e.code)||live&&c&&e.code=="KeyP"){e.preventDefault();return}
+ if(!live||c||e.altKey||document.querySelector(".mod"))return;
+ const k=e.key.toLowerCase(),x="abcd".indexOf(k);
+ if(k.length==1&&x>=0)pick(x);
+ else if(k=="n"||k=="arrowright")go(1);
+ else if(k=="p"||k=="arrowleft")go(-1);
+ else if(k=="s")submit();
+},true);
+addEventListener("beforeunload",e=>{if(S&&S.exam){save();e.preventDefault();e.returnValue=""}});
+
+pStart();
+</script>
+</body>
+</html>

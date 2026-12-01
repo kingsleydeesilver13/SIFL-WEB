@@ -37,7 +37,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes sifl-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.sifl-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sifl-marquee 42s linear infinite;
+}
+
+.sifl-marquee:hover .sifl-marquee-track,
+.sifl-marquee:focus-within .sifl-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sifl-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

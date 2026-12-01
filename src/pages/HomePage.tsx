@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Building2,
+  ExternalLink,
   Laptop,
   MessageCircle,
   Phone,
@@ -33,7 +34,7 @@ import {
   WHATSAPP_GROUP_URL,
 } from '../lib/firebase';
 import { useRouter } from '../lib/router';
-import { fetchPublicCatalog } from '../lib/siflService';
+import { fetchLiveEducationNews, fetchPublicCatalog, isSafeHttpUrl } from '../lib/siflService';
 import type { HostelItem, NewsBriefingItem, ProductItem, SiflService } from '../types/sifl';
 
 export const HomePage: React.FC = () => {
@@ -46,11 +47,20 @@ export const HomePage: React.FC = () => {
   const [selectedUni, setSelectedUni] = useState(PARTNER_INSTITUTIONS[0]);
 
   useEffect(() => {
-    fetchPublicCatalog().then((data) => {
+    Promise.all([fetchPublicCatalog(), fetchLiveEducationNews()]).then(([data, liveFeed]) => {
       setServices(data.services);
       setProducts(data.products);
       setHostels(data.hostels);
-      setNewsBriefings(data.newsBriefings);
+      const merged = [...liveFeed, ...data.newsBriefings];
+      const seen = new Set<string>();
+      setNewsBriefings(
+        merged.filter((item) => {
+          const key = item.title.trim().toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+      );
     });
   }, []);
 
@@ -150,8 +160,8 @@ export const HomePage: React.FC = () => {
         {/* Full-Width Key Pillars Strip */}
         <div className="mt-10 grid grid-cols-2 gap-4 border-t border-white/10 pt-8 sm:grid-cols-4">
           <div>
-            <p className="font-mono-tabular text-2xl font-bold text-white">4 Depts</p>
-            <p className="mt-1 text-xs text-zinc-400">Science · Art · Commercial · General</p>
+            <p className="font-mono-tabular text-2xl font-bold text-white">3 + General</p>
+            <p className="mt-1 text-xs text-zinc-400">Art · Commercial · Science + Universal General</p>
           </div>
           <div>
             <p className="font-mono-tabular text-2xl font-bold text-[#F59E0B]">Free CBT</p>
@@ -471,18 +481,28 @@ export const HomePage: React.FC = () => {
                 Live official briefings curated by SIFL Administration covering upcoming JAMB meetings, UNILAG/LASU/YABATECH/OOU screening dates, WAEC syllabus revisions, and Federal Government education policy news.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/news-hub')}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2.5 text-xs font-semibold text-[#0E0F13] hover:bg-[#FFB020] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span>Open Full News Hub</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('/library')}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-2.5 text-xs font-semibold text-[#F59E0B] hover:bg-[#F59E0B]/20 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>SIFL Library &amp; Free E-Books</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/news-hub')}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2.5 text-xs font-semibold text-[#0E0F13] hover:bg-[#FFB020] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Open Full News Hub</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {newsBriefings.slice(0, 4).map((item) => {
+            {newsBriefings.slice(0, 4).map((item, idx) => {
               const catLabel =
                 item.category === 'jamb_meeting'
                   ? 'JAMB Meeting'
@@ -491,21 +511,49 @@ export const HomePage: React.FC = () => {
                     : item.category === 'waec_syllabus'
                       ? 'WAEC Syllabus'
                       : 'Federal Education News';
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#16181F] p-5"
-                >
+              const safeUrl = isSafeHttpUrl(item.sourceUrl);
+              const inner = (
+                <>
                   <div>
                     <p className="text-xs font-medium text-[#F59E0B]">
                       {catLabel} {item.eventDate ? `· ${item.eventDate}` : ''}
                     </p>
-                    <h3 className="mt-1.5 font-display text-base font-semibold text-white">{item.title}</h3>
+                    <h3 className="mt-1.5 font-display text-base font-semibold text-white group-hover:text-[#F59E0B] transition-colors">
+                      {item.title}
+                    </h3>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400">{item.summary}</p>
                   </div>
-                  <div className="mt-4 border-t border-white/10 pt-3 text-[11px] text-zinc-400">
-                    {item.institution || 'SIFL Admissions Desk'}
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-zinc-400">
+                    <span>{item.institution || 'SIFL Admissions Desk'}</span>
+                    {safeUrl && (
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#F59E0B]">
+                        Read <ExternalLink className="h-3 w-3" />
+                      </span>
+                    )}
                   </div>
+                </>
+              );
+
+              if (safeUrl) {
+                return (
+                  <a
+                    key={`${item.id}_${idx}`}
+                    href={safeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col justify-between rounded-xl border border-white/10 bg-[#16181F] p-5 hover:border-[#F59E0B]/50 transition-colors"
+                  >
+                    {inner}
+                  </a>
+                );
+              }
+
+              return (
+                <div
+                  key={`${item.id}_${idx}`}
+                  className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#16181F] p-5"
+                >
+                  {inner}
                 </div>
               );
             })}
@@ -687,17 +735,28 @@ export const HomePage: React.FC = () => {
               <button type="button" onClick={() => navigate('/mock')} className="block hover:text-white cursor-pointer">
                 JAMB CBT Full Mock Exam
               </button>
+              <button type="button" onClick={() => navigate('/putme')} className="block hover:text-white cursor-pointer">
+                Post-UTME Screening Portal
+              </button>
               <button type="button" onClick={() => navigate('/parent-check')} className="block hover:text-white cursor-pointer">
                 Parent Progress Check
               </button>
             </div>
             <div className="space-y-2">
-              <p className="font-semibold text-white">Marketplace &amp; Briefings</p>
-              <button type="button" onClick={() => navigate('/store')} className="block hover:text-white cursor-pointer">
-                Laptops &amp; Smartphones Store
+              <p className="font-semibold text-white">Library, Store &amp; Briefings</p>
+              <button type="button" onClick={() => navigate('/library')} className="block hover:text-white cursor-pointer">
+                SIFL Digital Library
               </button>
+              <a
+                href="https://openlibrary.org/subjects/textbooks"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-[#F59E0B] hover:underline"
+              >
+                Public Media Free E-Books (Open Library)
+              </a>
               <button type="button" onClick={() => navigate('/store')} className="block hover:text-white cursor-pointer">
-                Campus Hostel Booking
+                Laptops &amp; Campus Hostels
               </button>
               <button type="button" onClick={() => navigate('/news-hub')} className="block hover:text-white cursor-pointer">
                 JAMB &amp; Education News Hub

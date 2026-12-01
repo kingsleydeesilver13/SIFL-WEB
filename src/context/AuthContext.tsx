@@ -33,10 +33,14 @@ import {
   PRIMARY_ADMIN_EMAIL,
 } from '../lib/firebase';
 import {
+  appendGeneralDepartment,
   claimUniquePhoneNumber,
+  extractPrimaryDepartments,
   fetchGlobalConfig,
+  issuePendingSignupAccessCode,
   makeReferralCode,
   normalizePhoneDigits,
+  normalizeSinglePrimaryDepartments,
   seedPlatformIfNeeded,
   trackReferralSignup,
 } from '../lib/siflService';
@@ -46,6 +50,7 @@ import type {
   DepartmentName,
   GlobalConfig,
   NotificationItem,
+  PrimaryDepartmentName,
   StaffInviteItem,
   UserProfile,
 } from '../types/sifl';
@@ -184,14 +189,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ? extra.preRole
       : 'student';
 
-    const finalDepts: DepartmentName[] =
+    const rawRequestedDepts =
       extra.departments?.length
         ? extra.departments
         : extra.preDepts?.length
         ? extra.preDepts
-        : isPrimary
-        ? ['Science', 'Art', 'Commercial', 'General']
-        : ['Science'];
+        : [];
+    const extractedPrimaries = extractPrimaryDepartments(rawRequestedDepts);
+    const primaryDept: PrimaryDepartmentName = extractedPrimaries[0] || 'Science';
+
+    const finalDepts: DepartmentName[] = isPrimary
+      ? ['Science', 'Art', 'Commercial', 'General']
+      : normalizeSinglePrimaryDepartments(primaryDept);
 
     const finalName =
       extra.name?.trim() ||
@@ -224,6 +233,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role: finalRole,
       tutorStatus: isApplyingTutor ? 'pending' : 'none',
       departments: finalDepts,
+      jambSubjects: [],
+      subjectComboLocked: false,
+      seenWhatsNewV2: true,
       referralCode: refCode,
       referredBy: extra.referralCode?.trim().toUpperCase() || '',
       bonusMocks: 0,
@@ -263,6 +275,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (isPrimary) {
       await seedPlatformIfNeeded(user.uid, emailLower);
+    } else {
+      // Immediately generate pending department Access Code & notify Primary Admin in real time
+      await issuePendingSignupAccessCode({
+        uid: user.uid,
+        name: finalName,
+        email: emailLower,
+        phone: finalPhone,
+        primaryDepartment: primaryDept,
+      }).catch(() => {});
     }
 
     if (isApplyingTutor) {
@@ -418,9 +439,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const snap = await getDoc(userRef);
 
       if (snap.exists()) {
-        const existing = { ...(snap.data() as UserProfile), uid: user.uid };
+        let existing = { ...(snap.data() as UserProfile), uid: user.uid };
         if (isPrimary) {
           await seedPlatformIfNeeded(user.uid, emailLower);
+        } else if (!Array.isArray(existing.departments) || !existing.departments.includes('General')) {
+          const withGeneral = appendGeneralDepartment(existing.departments);
+          existing = { ...existing, departments: withGeneral };
+          await updateDoc(userRef, {
+            departments: withGeneral,
+            updatedAt: serverTimestamp(),
+          }).catch(() => {});
         }
         const upgraded = !isPrimary ? await claimStaffInviteIfPresent(user, existing) : null;
         if (upgraded) return upgraded;

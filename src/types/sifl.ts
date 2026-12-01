@@ -1,6 +1,8 @@
 export type UserRole = 'primary_admin' | 'partner_admin' | 'tutor' | 'student';
 
-export type DepartmentName = 'Science' | 'Art' | 'Commercial' | 'General';
+export type PrimaryDepartmentName = 'Science' | 'Art' | 'Commercial';
+
+export type DepartmentName = PrimaryDepartmentName | 'General';
 
 export type TutorStatus = 'none' | 'pending' | 'approved' | 'partial' | 'rejected';
 
@@ -24,6 +26,9 @@ export interface UserProfile {
   tutorTier?: TutorTier;
   tutorCode?: string;
   departments: DepartmentName[];
+  jambSubjects?: string[];
+  subjectComboLocked?: boolean;
+  seenWhatsNewV2?: boolean;
   referralCode: string;
   referredBy?: string;
   bonusMocks?: number;
@@ -71,6 +76,9 @@ export interface AccessCodeRecord {
   studentPhone: string;
   studentUid?: string;
   active: boolean;
+  adminApproved?: boolean;
+  studentStatus?: 'pending' | 'accepted' | 'rejected';
+  resentCount?: number;
   usedCount?: number;
   createdBy?: string;
   createdAt?: unknown;

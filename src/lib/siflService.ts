@@ -47,6 +47,7 @@ import type {
   NewsBriefingItem,
   NewsCategory,
   ParentReportData,
+  PrimaryDepartmentName,
   ProductItem,
   QuestionItem,
   SiflService,
@@ -57,12 +58,53 @@ import type {
   VirtualClass,
 } from '../types/sifl';
 
+export const PRIMARY_DEPARTMENTS: PrimaryDepartmentName[] = ['Science', 'Art', 'Commercial'];
+
 const DEPT_PREFIX: Record<DepartmentName, string> = {
   Science: 'SCI',
   Art: 'ART',
   Commercial: 'COM',
   General: 'GEN',
 };
+
+export function isSafeHttpUrl(raw?: string): string | undefined {
+  if (!raw || typeof raw !== 'string') return undefined;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function extractPrimaryDepartments(depts?: DepartmentName[]): PrimaryDepartmentName[] {
+  if (!Array.isArray(depts)) return [];
+  return Array.from(
+    new Set(
+      depts.filter((d): d is PrimaryDepartmentName => d === 'Science' || d === 'Art' || d === 'Commercial')
+    )
+  );
+}
+
+export function normalizeSinglePrimaryDepartments(
+  primary: PrimaryDepartmentName
+): DepartmentName[] {
+  return [primary, 'General'];
+}
+
+export function appendGeneralDepartment(
+  depts?: DepartmentName[],
+  fallbackPrimary: PrimaryDepartmentName = 'Science'
+): DepartmentName[] {
+  const primaries = extractPrimaryDepartments(depts);
+  if (primaries.length === 0) {
+    return [fallbackPrimary, 'General'];
+  }
+  return [...primaries, 'General'];
+}
 
 export function sanitizeId(input: string): string {
   return input.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
@@ -294,6 +336,78 @@ export async function fetchPublicCatalog() {
   }
 }
 
+const FALLBACK_EXTERNAL_NEWS: NewsBriefingItem[] = [
+  {
+    id: 'ext_jamb_portal',
+    category: 'jamb_meeting',
+    title: 'JAMB Official Portal: UTME Registration, CAPS & Policy Updates',
+    summary: 'Open the official Joint Admissions and Matriculation Board portal for live UTME announcements, brochure guidelines, and CAPS admission status.',
+    institution: 'JAMB Official',
+    eventDate: 'Live Portal',
+    sourceUrl: 'https://www.jamb.gov.ng/',
+    publishedBy: 'JAMB Portal Feed',
+  },
+  {
+    id: 'ext_punch_edu',
+    category: 'fg_education_news',
+    title: 'Punch Education: Nigerian Universities, JAMB & WAEC Headlines',
+    summary: 'Follow verified national coverage of Federal Ministry of Education directives, university senate schedules, and examination briefings.',
+    institution: 'Punch Nigeria',
+    eventDate: 'Live Feed',
+    sourceUrl: 'https://punchng.com/topics/education/',
+    publishedBy: 'Punch Education',
+  },
+  {
+    id: 'ext_vanguard_edu',
+    category: 'institution_news',
+    title: 'Vanguard Education: Campus Screening & Post-UTME Announcements',
+    summary: 'Track breaking tertiary institution admission updates across UNILAG, LASU, OOU, YABATECH, and federal colleges.',
+    institution: 'Vanguard NG',
+    eventDate: 'Live Feed',
+    sourceUrl: 'https://www.vanguardngr.com/category/education/',
+    publishedBy: 'Vanguard Education',
+  },
+  {
+    id: 'ext_gnews_jamb',
+    category: 'waec_syllabus',
+    title: 'Google News: Latest JAMB, WAEC & Tertiary Admission Coverage',
+    summary: 'Browse real-time syndicated news reports on 2027 UTME preparations, cut-off mark meetings, and SSCE syllabus updates.',
+    institution: 'Google News',
+    eventDate: 'Syndicated',
+    sourceUrl: 'https://news.google.com/search?q=JAMB+Nigeria+education+university&hl=en-NG&gl=NG&ceid=NG:en',
+    publishedBy: 'News Wire',
+  },
+];
+
+export async function fetchLiveEducationNews(): Promise<NewsBriefingItem[]> {
+  try {
+    const res = await fetch('/api/education-news');
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      return FALLBACK_EXTERNAL_NEWS;
+    }
+    const payload = (await res.json()) as { items?: NewsBriefingItem[] };
+    if (!Array.isArray(payload.items) || payload.items.length === 0) {
+      return FALLBACK_EXTERNAL_NEWS;
+    }
+    const seenIds = new Set<string>();
+    return payload.items
+      .filter((item) => Boolean(item.title))
+      .map((item, idx) => {
+        const baseId = item.id || `rss_item_${idx}`;
+        const uniqueId = seenIds.has(baseId) ? `${baseId}_${idx}` : baseId;
+        seenIds.add(uniqueId);
+        return {
+          ...item,
+          id: uniqueId,
+          sourceUrl: isSafeHttpUrl(item.sourceUrl),
+        };
+      });
+  } catch {
+    return FALLBACK_EXTERNAL_NEWS;
+  }
+}
+
 export async function saveNewsBriefing(
   params: {
     id?: string;
@@ -375,9 +489,61 @@ export async function fetchMaterials(): Promise<MaterialItem[]> {
   try {
     const snap = await getDocs(collection(db, 'materials'));
     if (snap.empty) return SEED_MATERIALS;
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() })) as MaterialItem[];
+    const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as MaterialItem[];
+    const seenTitles = new Set(remote.map((m) => m.title.trim().toLowerCase()));
+    const combined = [...remote];
+    for (const seed of SEED_MATERIALS) {
+      if (!seenTitles.has(seed.title.trim().toLowerCase())) {
+        combined.push(seed);
+      }
+    }
+    return combined;
   } catch {
     return SEED_MATERIALS;
+  }
+}
+
+export async function addLibraryMaterial(params: {
+  title: string;
+  department: DepartmentName;
+  subject: string;
+  fileUrl: string;
+  description?: string;
+  uploadedBy?: string;
+}): Promise<MaterialItem> {
+  const safeUrl = isSafeHttpUrl(params.fileUrl);
+  if (!safeUrl) {
+    throw new Error('Please enter a valid http:// or https:// book or media URL.');
+  }
+  const title = params.title.trim().slice(0, 160);
+  if (title.length < 3) {
+    throw new Error('Material title must be at least 3 characters.');
+  }
+  const subject = params.subject.trim().slice(0, 80) || 'General Studies';
+  const description = (params.description || '').trim().slice(0, 600);
+  const uploadedBy = (params.uploadedBy || 'SIFL Administration').trim().slice(0, 120);
+
+  try {
+    const ref = await addDoc(collection(db, 'materials'), {
+      title,
+      department: params.department,
+      subject,
+      fileUrl: safeUrl.slice(0, 500),
+      description,
+      uploadedBy,
+      createdAt: serverTimestamp(),
+    });
+    return {
+      id: ref.id,
+      title,
+      department: params.department,
+      subject,
+      fileUrl: safeUrl,
+      description,
+      uploadedBy,
+    };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'materials');
   }
 }
 
@@ -432,6 +598,10 @@ export async function generateDepartmentAccessCodes(params: {
       );
     }
 
+    const primaryOnly = extractPrimaryDepartments(params.departments);
+    const chosenDepts: DepartmentName[] = primaryOnly.length > 0 ? primaryOnly : ['Science'];
+    const targetPrimary = chosenDepts[0] as PrimaryDepartmentName;
+
     // 3. Only attach to a real existing user doc (do NOT create duplicate stu_ placeholder docs)
     const existingRealDoc = allUsersSnap.docs.find(
       (d) =>
@@ -452,18 +622,17 @@ export async function generateDepartmentAccessCodes(params: {
         email: cleanEmail,
         previousPhone: String(existingRealDoc.data().phone || ''),
       });
-      const prevDepts = Array.isArray(existingRealDoc.data().departments) ? existingRealDoc.data().departments : [];
-      const mergedDepts = Array.from(new Set([...prevDepts, ...params.departments])).slice(0, 4);
+      const updatedDepts = normalizeSinglePrimaryDepartments(targetPrimary);
       await updateDoc(existingRealDoc.ref, {
         name: params.name.trim(),
         phone: cleanPhone,
-        departments: mergedDepts,
+        departments: updatedDepts,
         updatedAt: serverTimestamp(),
       });
     }
 
     const batch = writeBatch(db);
-    for (const dept of params.departments) {
+    for (const dept of chosenDepts) {
       const prefix = DEPT_PREFIX[dept] || 'GEN';
       const code = `SIFL-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
       batch.set(doc(db, 'accessCodes', code), {
@@ -474,6 +643,9 @@ export async function generateDepartmentAccessCodes(params: {
         studentPhone: cleanPhone,
         studentUid: existingUid,
         active: true,
+        adminApproved: true,
+        studentStatus: 'accepted',
+        resentCount: 0,
         usedCount: 0,
         createdBy: params.createdByUid,
         createdAt: serverTimestamp(),
@@ -483,7 +655,7 @@ export async function generateDepartmentAccessCodes(params: {
       const repKey = buildParentReportKey(cleanPhone, code);
       batch.set(doc(db, 'parentReports', repKey), {
         studentFirstName: params.name.trim().split(' ')[0],
-        departments: params.departments,
+        departments: [dept, 'General'],
         attendanceCount: 1,
         practiceCount: 0,
         recentScores: [],
@@ -1382,8 +1554,20 @@ export async function resolveAccessCodeForMock(params: {
     }
 
     const data = { id: snap.id, ...snap.data() } as AccessCodeRecord;
-    if (!data.active) {
-      return { valid: false, error: 'This access code is inactive.' };
+    if (data.studentStatus === 'rejected') {
+      return {
+        valid: false,
+        error: 'You rejected this access code. Request a fresh code from SIFL Administration.',
+      };
+    }
+    if (!data.active || data.adminApproved === false) {
+      return {
+        valid: false,
+        error:
+          data.studentStatus === 'pending'
+            ? 'Open your Student Dashboard and accept your Access Code, then await Admin approval.'
+            : 'This access code is awaiting Admin approval in Student Lock & Console.',
+      };
     }
 
     // Strict ownership enforcement for non-Primary-Admin accounts
@@ -1551,3 +1735,406 @@ export async function fetchStudentMockLeaderboard(department: DepartmentName): P
     return [];
   }
 }
+
+export async function issuePendingSignupAccessCode(params: {
+  uid: string;
+  name: string;
+  email: string;
+  phone: string;
+  primaryDepartment: PrimaryDepartmentName;
+}): Promise<string> {
+  const cleanEmail = params.email.trim().toLowerCase();
+  const cleanPhone = normalizePhoneDigitsSafe(params.phone);
+  const prefix = DEPT_PREFIX[params.primaryDepartment] || 'SCI';
+  const code = `SIFL-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+  try {
+    await setDoc(doc(db, 'accessCodes', code), {
+      code,
+      department: params.primaryDepartment,
+      studentName: params.name.trim().slice(0, 120) || 'SIFL Scholar',
+      studentEmail: cleanEmail,
+      studentPhone: cleanPhone,
+      studentUid: params.uid,
+      active: false,
+      adminApproved: false,
+      studentStatus: 'pending',
+      resentCount: 0,
+      usedCount: 0,
+      createdBy: params.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    if (cleanPhone.length >= 10) {
+      const repKey = buildParentReportKey(cleanPhone, code);
+      await setDoc(
+        doc(db, 'parentReports', repKey),
+        {
+          studentFirstName: (params.name || 'Scholar').trim().split(' ')[0],
+          departments: [params.primaryDepartment, 'General'],
+          attendanceCount: 1,
+          practiceCount: 0,
+          recentScores: [],
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      ).catch(() => {});
+    }
+
+    await addDoc(collection(db, 'notifications'), {
+      recipientEmail: PRIMARY_ADMIN_EMAIL,
+      title: `New Member Joined: ${params.name.trim()}`,
+      message: `${params.name.trim()} (${cleanEmail}, ${cleanPhone || 'No phone'}) registered in ${params.primaryDepartment} + General. Issued pending code ${code}.`,
+      type: 'new_member',
+      read: false,
+      createdAt: serverTimestamp(),
+    }).catch(() => {});
+
+    return code;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `accessCodes/${code}`);
+  }
+}
+
+export async function respondToAccessCode(params: {
+  codeId: string;
+  status: 'accepted' | 'rejected';
+  studentName: string;
+  studentEmail: string;
+  department: DepartmentName;
+}) {
+  try {
+    await updateDoc(doc(db, 'accessCodes', params.codeId), {
+      studentStatus: params.status,
+      updatedAt: serverTimestamp(),
+    });
+
+    await addDoc(collection(db, 'notifications'), {
+      recipientEmail: PRIMARY_ADMIN_EMAIL,
+      title:
+        params.status === 'accepted'
+          ? `Access Code Accepted: ${params.studentName}`
+          : `Access Code Rejected: ${params.studentName}`,
+      message:
+        params.status === 'accepted'
+          ? `${params.studentName} (${params.studentEmail}) accepted code ${params.codeId} (${params.department}). Approve it in Student Lock & Console.`
+          : `${params.studentName} (${params.studentEmail}) rejected code ${params.codeId} (${params.department}). Re-send a fresh code from Admin Console.`,
+      type: params.status === 'accepted' ? 'access_code_accepted' : 'access_code_rejected',
+      read: false,
+      createdAt: serverTimestamp(),
+    }).catch(() => {});
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `accessCodes/${params.codeId}`);
+  }
+}
+
+export async function approveStudentAccessCode(codeRecord: AccessCodeRecord) {
+  try {
+    await updateDoc(doc(db, 'accessCodes', codeRecord.code), {
+      active: true,
+      adminApproved: true,
+      studentStatus: 'accepted',
+      updatedAt: serverTimestamp(),
+    });
+
+    await addDoc(collection(db, 'notifications'), {
+      ...(codeRecord.studentUid ? { recipientUid: codeRecord.studentUid } : {}),
+      recipientEmail: codeRecord.studentEmail.toLowerCase(),
+      title: 'Access Code Approved & Active',
+      message: `Your ${codeRecord.department} Mock Access Code (${codeRecord.code}) has been approved by SIFL Administration and is ready for JAMB CBT Mock.`,
+      type: 'access_code',
+      read: false,
+      createdAt: serverTimestamp(),
+    }).catch(() => {});
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `accessCodes/${codeRecord.code}`);
+  }
+}
+
+export async function resendStudentAccessCode(params: {
+  student: UserProfile;
+  previousCode?: AccessCodeRecord;
+  adminUid: string;
+}): Promise<string> {
+  const primaries = extractPrimaryDepartments(params.student.departments);
+  const dept: PrimaryDepartmentName = primaries[0] || 'Science';
+  const prefix = DEPT_PREFIX[dept] || 'SCI';
+  const freshCode = `SIFL-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const nextCount = Number(params.previousCode?.resentCount || 0) + 1;
+  const cleanEmail = params.student.email.trim().toLowerCase();
+  const cleanPhone = normalizePhoneDigitsSafe(params.student.phone);
+
+  try {
+    const batch = writeBatch(db);
+    if (params.previousCode?.code) {
+      batch.delete(doc(db, 'accessCodes', params.previousCode.code));
+    }
+    batch.set(doc(db, 'accessCodes', freshCode), {
+      code: freshCode,
+      department: dept,
+      studentName: params.student.name,
+      studentEmail: cleanEmail,
+      studentPhone: cleanPhone,
+      studentUid: params.student.uid,
+      active: false,
+      adminApproved: false,
+      studentStatus: 'pending',
+      resentCount: nextCount,
+      usedCount: 0,
+      createdBy: params.adminUid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(collection(db, 'notifications')), {
+      recipientUid: params.student.uid,
+      recipientEmail: cleanEmail,
+      title: 'New Access Code Sent by Admin',
+      message: `SIFL Administration issued a fresh ${dept} access code: ${freshCode}. Open your Student Dashboard to accept it.`,
+      type: 'access_code',
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+    await batch.commit();
+    return freshCode;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `accessCodes/${freshCode}`);
+  }
+}
+
+export async function resolveStudentDepartments(
+  uid: string,
+  chosenPrimary: PrimaryDepartmentName
+): Promise<DepartmentName[]> {
+  const nextDepts = normalizeSinglePrimaryDepartments(chosenPrimary);
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      departments: nextDepts,
+      updatedAt: serverTimestamp(),
+    });
+    return nextDepts;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+  }
+}
+
+export async function adminRemoveExtraDepartments(params: {
+  student: UserProfile;
+  keepPrimary: PrimaryDepartmentName;
+}): Promise<DepartmentName[]> {
+  const nextDepts = normalizeSinglePrimaryDepartments(params.keepPrimary);
+  try {
+    await updateDoc(doc(db, 'users', params.student.uid), {
+      departments: nextDepts,
+      jambSubjects: [],
+      subjectComboLocked: false,
+      updatedAt: serverTimestamp(),
+    });
+    await addDoc(collection(db, 'notifications'), {
+      recipientUid: params.student.uid,
+      recipientEmail: params.student.email.toLowerCase(),
+      title: 'Department Standardized by Admin',
+      message: `Your account has been standardized to strictly ${params.keepPrimary} + General. Please re-select your JAMB subject combination on your dashboard.`,
+      type: 'admin_audit',
+      read: false,
+      createdAt: serverTimestamp(),
+    }).catch(() => {});
+    return nextDepts;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${params.student.uid}`);
+  }
+}
+
+export async function adminResetStudentJambCombo(student: UserProfile) {
+  try {
+    await updateDoc(doc(db, 'users', student.uid), {
+      jambSubjects: [],
+      subjectComboLocked: false,
+      updatedAt: serverTimestamp(),
+    });
+    await addDoc(collection(db, 'notifications'), {
+      recipientUid: student.uid,
+      recipientEmail: student.email.toLowerCase(),
+      title: 'JAMB Subject Combination Reset',
+      message: 'SIFL Administration unlocked your JAMB Subject Combination so you can choose your 3 electives again on your Student Dashboard.',
+      type: 'admin_audit',
+      read: false,
+      createdAt: serverTimestamp(),
+    }).catch(() => {});
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${student.uid}`);
+  }
+}
+
+export interface IntegrityIssue {
+  id: string;
+  kind:
+    | 'legacy_user_doc'
+    | 'multi_department_student'
+    | 'missing_phone_student'
+    | 'orphan_access_code'
+    | 'orphan_mock_attempt'
+    | 'orphan_phone_registry';
+  label: string;
+  detail: string;
+  targetCollection: 'users' | 'accessCodes' | 'mockAttempts' | 'phoneRegistry';
+  docId: string;
+}
+
+export async function auditParticipantIntegrity(): Promise<{
+  realStudentsCount: number;
+  realStaffCount: number;
+  issues: IntegrityIssue[];
+  missingGeneralUids: string[];
+}> {
+  try {
+    const [usersSnap, codesSnap, attemptsSnap, phoneSnap] = await Promise.all([
+      getDocs(collection(db, 'users')),
+      getDocs(collection(db, 'accessCodes')),
+      getDocs(collection(db, 'mockAttempts')),
+      getDocs(collection(db, 'phoneRegistry')),
+    ]);
+
+    const realUserIds = new Set<string>();
+    const realUserEmails = new Set<string>();
+    let realStudentsCount = 0;
+    let realStaffCount = 0;
+    const issues: IntegrityIssue[] = [];
+    const missingGeneralUids: string[] = [];
+
+    usersSnap.forEach((d) => {
+      const data = d.data() as UserProfile;
+      const isLegacy = d.id.startsWith('stu_') || d.id.startsWith('staff_');
+      if (isLegacy) {
+        issues.push({
+          id: `legacy:${d.id}`,
+          kind: 'legacy_user_doc',
+          label: `Legacy placeholder record: ${data.name || d.id}`,
+          detail: `${data.email || 'No email'} · Doc ID "${d.id}" has no Firebase Auth UID.`,
+          targetCollection: 'users',
+          docId: d.id,
+        });
+        return;
+      }
+
+      realUserIds.add(d.id);
+      if (data.email) realUserEmails.add(data.email.toLowerCase());
+
+      if (data.role === 'student') {
+        realStudentsCount += 1;
+        const primaries = extractPrimaryDepartments(data.departments);
+        if (primaries.length > 1) {
+          issues.push({
+            id: `multidept:${d.id}`,
+            kind: 'multi_department_student',
+            label: `Multiple primary departments: ${data.name}`,
+            detail: `Enrolled in ${primaries.join(', ')}. Must choose 1 primary department + General.`,
+            targetCollection: 'users',
+            docId: d.id,
+          });
+        }
+        const digits = normalizePhoneDigitsSafe(data.phone);
+        if (digits.length < 10) {
+          issues.push({
+            id: `nophone:${d.id}`,
+            kind: 'missing_phone_student',
+            label: `Missing valid phone: ${data.name}`,
+            detail: `${data.email} has invalid/missing compulsory phone number (${data.phone || 'empty'}).`,
+            targetCollection: 'users',
+            docId: d.id,
+          });
+        }
+      } else {
+        realStaffCount += 1;
+      }
+
+      if (data.role !== 'primary_admin' && (!Array.isArray(data.departments) || !data.departments.includes('General'))) {
+        missingGeneralUids.push(d.id);
+      }
+    });
+
+    codesSnap.forEach((d) => {
+      const data = d.data() as AccessCodeRecord;
+      const uid = String(data.studentUid || '');
+      const email = String(data.studentEmail || '').toLowerCase();
+      const matched = (uid && realUserIds.has(uid)) || (email && realUserEmails.has(email));
+      if (!matched) {
+        issues.push({
+          id: `orphcode:${d.id}`,
+          kind: 'orphan_access_code',
+          label: `Orphaned Access Code: ${data.code}`,
+          detail: `Assigned to ${data.studentName || 'Unknown'} (${email || 'no email'}) who does not exist in Firestore users.`,
+          targetCollection: 'accessCodes',
+          docId: d.id,
+        });
+      }
+    });
+
+    attemptsSnap.forEach((d) => {
+      const data = d.data() as MockAttempt;
+      if (!data.userId || !realUserIds.has(data.userId)) {
+        issues.push({
+          id: `orphatt:${d.id}`,
+          kind: 'orphan_mock_attempt',
+          label: `Orphaned Mock Log: ${data.studentName || 'Unknown'}`,
+          detail: `Mock #${data.mockNumber || '?'} (${data.score}/400) references deleted/missing user ${data.userId || 'none'}.`,
+          targetCollection: 'mockAttempts',
+          docId: d.id,
+        });
+      }
+    });
+
+    phoneSnap.forEach((d) => {
+      const data = d.data() as { uid?: string; email?: string; phone?: string };
+      if (!data.uid || !realUserIds.has(data.uid)) {
+        issues.push({
+          id: `orphphone:${d.id}`,
+          kind: 'orphan_phone_registry',
+          label: `Orphaned Phone Lock: ${d.id}`,
+          detail: `Phone slot owned by missing user ${data.email || data.uid || 'unknown'}.`,
+          targetCollection: 'phoneRegistry',
+          docId: d.id,
+        });
+      }
+    });
+
+    return { realStudentsCount, realStaffCount, issues, missingGeneralUids };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'audit_participants');
+  }
+}
+
+export async function cleanupIntegrityIssue(issue: IntegrityIssue) {
+  try {
+    await deleteDoc(doc(db, issue.targetCollection, issue.docId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${issue.targetCollection}/${issue.docId}`);
+  }
+}
+
+export async function syncAllMembersGeneralDepartment(): Promise<number> {
+  try {
+    const snap = await getDocs(collection(db, 'users'));
+    const batch = writeBatch(db);
+    let updated = 0;
+    snap.forEach((d) => {
+      if (d.id.startsWith('stu_') || d.id.startsWith('staff_')) return;
+      const data = d.data() as UserProfile;
+      const cur = Array.isArray(data.departments) ? data.departments : [];
+      if (!cur.includes('General')) {
+        batch.update(d.ref, {
+          departments: appendGeneralDepartment(cur),
+          updatedAt: serverTimestamp(),
+        });
+        updated += 1;
+      }
+    });
+    if (updated > 0) {
+      await batch.commit();
+    }
+    return updated;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, 'users_sync_general');
+  }
+}
+

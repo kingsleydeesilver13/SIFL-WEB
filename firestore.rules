@@ -86,6 +86,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'uid', 'memberId', 'name', 'email', 'phone', 'role', 'isTutor',
           'tutorStatus', 'tutorTier', 'tutorCode', 'departments',
+          'jambSubjects', 'subjectComboLocked', 'seenWhatsNewV2',
           'referralCode', 'referredBy', 'bonusMocks', 'attendanceCount',
           'practiceCount', 'dailyPracticeDate', 'dailyPracticeCount',
           'jambYear', 'profileCode', 'regNumber', 'profileCodeLocked',
@@ -103,6 +104,9 @@ service cloud.firestore {
         && (!('tutorCode' in data) || (data.tutorCode is string && data.tutorCode.size() <= 40))
         && data.departments is list && data.departments.size() >= 1 && data.departments.size() <= 4
         && isValidDepartment(data.departments[0])
+        && (!('jambSubjects' in data) || (data.jambSubjects is list && data.jambSubjects.size() <= 4))
+        && (!('subjectComboLocked' in data) || data.subjectComboLocked is bool)
+        && (!('seenWhatsNewV2' in data) || data.seenWhatsNewV2 is bool)
         && (!('memberId' in data) || (data.memberId is string && data.memberId.size() <= 40))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
         && (!('referralCode' in data) || (data.referralCode is string && data.referralCode.size() <= 40))
@@ -189,7 +193,8 @@ service cloud.firestore {
       return data.keys().hasAll(['code', 'department', 'studentName', 'studentEmail', 'active', 'createdAt'])
         && data.keys().hasOnly([
           'code', 'department', 'studentName', 'studentEmail', 'studentPhone',
-          'studentUid', 'active', 'usedCount', 'createdBy', 'createdAt', 'updatedAt'
+          'studentUid', 'active', 'adminApproved', 'studentStatus', 'resentCount',
+          'usedCount', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && data.code is string && data.code.size() >= 6 && data.code.size() <= 40
         && isValidDepartment(data.department)
@@ -198,6 +203,9 @@ service cloud.firestore {
         && (!('studentPhone' in data) || (data.studentPhone is string && data.studentPhone.size() <= 25))
         && (!('studentUid' in data) || (data.studentUid is string && data.studentUid.size() <= 128))
         && data.active is bool
+        && (!('adminApproved' in data) || data.adminApproved is bool)
+        && (!('studentStatus' in data) || data.studentStatus in ['pending', 'accepted', 'rejected'])
+        && (!('resentCount' in data) || (data.resentCount is number && data.resentCount >= 0))
         && data.createdAt is timestamp;
     }
 
@@ -464,10 +472,12 @@ service cloud.firestore {
             && (!('tutorTier' in getVerifiedStaffInvite()) || incoming().tutorTier == getVerifiedStaffInvite().tutorTier)
             && (!('tutorCode' in getVerifiedStaffInvite()) || incoming().tutorCode == getVerifiedStaffInvite().tutorCode))
         || (isOwner(userId) && incoming().uid == existing().uid && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'phone', 'departments', 'practiceCount', 'dailyPracticeDate', 'dailyPracticeCount',
+            'name', 'phone', 'departments', 'jambSubjects', 'subjectComboLocked', 'seenWhatsNewV2',
+            'practiceCount', 'dailyPracticeDate', 'dailyPracticeCount',
             'attendanceCount', 'jambYear', 'profileCode', 'regNumber', 'expectedJambScore',
             'realJambScore', 'completedMocks', 'tutorStatus', 'updatedAt'
           ])
+          && (!incoming().diff(existing()).affectedKeys().hasAny(['jambSubjects', 'subjectComboLocked']) || !('subjectComboLocked' in existing()) || existing().subjectComboLocked != true)
           && (!incoming().diff(existing()).affectedKeys().hasAny(['profileCode']) || !('profileCodeLocked' in existing()) || existing().profileCodeLocked != true)
           && (!incoming().diff(existing()).affectedKeys().hasAny(['regNumber']) || !('regNumberLocked' in existing()) || existing().regNumberLocked != true)
           && (!incoming().diff(existing()).affectedKeys().hasAny(['realJambScore']) || ('realJambScoreUnlocked' in existing() && existing().realJambScoreUnlocked == true))
@@ -571,12 +581,21 @@ service cloud.firestore {
     match /accessCodes/{codeId} {
       allow get: if isValidId(codeId) && (isAdmin() || (isSignedIn() && (existing().studentUid == request.auth.uid || (isVerified() && existing().studentEmail == request.auth.token.email))));
       allow list: if isAdmin() || (isSignedIn() && (resource.data.studentUid == request.auth.uid || (isVerified() && resource.data.studentEmail == request.auth.token.email)));
-      allow create: if isValidId(codeId) && isAdmin() && isValidAccessCode(incoming()) && incoming().createdAt == request.time;
+      allow create: if isValidId(codeId) && isValidAccessCode(incoming()) && incoming().createdAt == request.time && (
+        isAdmin()
+        || (
+          isNonAnonymousUser()
+          && incoming().studentUid == request.auth.uid
+          && incoming().active == false
+          && (!('adminApproved' in incoming()) || incoming().adminApproved == false)
+          && (!('studentStatus' in incoming()) || incoming().studentStatus == 'pending')
+        )
+      );
       allow update: if isValidId(codeId) && isNonAnonymousUser() && isValidAccessCode(incoming()) && incoming().createdAt == existing().createdAt && (
         isAdmin()
         || (
           (existing().studentUid == request.auth.uid || (isVerified() && existing().studentEmail == request.auth.token.email))
-          && incoming().diff(existing()).affectedKeys().hasOnly(['studentUid', 'usedCount', 'updatedAt'])
+          && incoming().diff(existing()).affectedKeys().hasOnly(['studentUid', 'usedCount', 'studentStatus', 'updatedAt'])
         )
       );
       allow delete: if isValidId(codeId) && isAdmin();

@@ -3,8 +3,7 @@ import { addDoc, collection, getDocs, query, serverTimestamp, where } from 'fire
 import { Ban, BookOpen, CheckCircle, FilePlus2, LogOut, Star, Users, Video } from 'lucide-react';
 import { NotificationBell } from '../components/NotificationBell';
 import { useAuth } from '../context/AuthContext';
-import { SUBJECT_TOPICS_MAP } from '../data/questionBank';
-import { DEPARTMENTS_CONFIG } from '../data/seedData';
+import { DEPT_SUBJECTS_LOOKUP, SUBJECT_TOPICS_MAP } from '../data/questionBank';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useRouter } from '../lib/router';
 import { markStudentStanding } from '../lib/siflService';
@@ -13,13 +12,17 @@ import type { DepartmentName, MockAttempt, UserProfile } from '../types/sifl';
 export const TutorDashboard: React.FC = () => {
   const { profile, firebaseUser, logout } = useAuth();
   const { navigate } = useRouter();
-  const assignedDepts = profile?.departments?.length ? profile.departments : (['Science'] as DepartmentName[]);
+  const assignedDepts = Array.from(
+    new Set([...(profile?.departments?.length ? profile.departments : (['Science'] as DepartmentName[])), 'General' as DepartmentName])
+  );
   const [selectedDept, setSelectedDept] = useState<DepartmentName>(assignedDepts[0]);
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [attempts, setAttempts] = useState<MockAttempt[]>([]);
 
   // Question Upload state
-  const [subject, setSubject] = useState('Physics');
+  const [subject, setSubject] = useState(
+    (DEPT_SUBJECTS_LOOKUP[assignedDepts[0]] || ['Use of English'])[0]
+  );
   const [topic, setTopic] = useState('');
   const [mockNumber, setMockNumber] = useState<string>('');
   const [prompt, setPrompt] = useState('');
@@ -188,7 +191,7 @@ export const TutorDashboard: React.FC = () => {
     );
   };
 
-  const deptSubjects = DEPARTMENTS_CONFIG.find((d) => d.id === selectedDept)?.subjects || ['Use of English'];
+  const deptSubjects = DEPT_SUBJECTS_LOOKUP[selectedDept] || ['Use of English'];
   const subjectTopics = SUBJECT_TOPICS_MAP[subject] || [];
 
   return (
@@ -206,6 +209,13 @@ export const TutorDashboard: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <NotificationBell />
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className="rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:border-white/30 cursor-pointer"
+            >
+              Student Console
+            </button>
             {(profile.role === 'primary_admin' || profile.role === 'partner_admin') && (
               <button
                 type="button"
@@ -217,7 +227,12 @@ export const TutorDashboard: React.FC = () => {
             )}
             <select
               value={selectedDept}
-              onChange={(e) => setSelectedDept(e.target.value as DepartmentName)}
+              onChange={(e) => {
+                const nextDept = e.target.value as DepartmentName;
+                setSelectedDept(nextDept);
+                const list = DEPT_SUBJECTS_LOOKUP[nextDept] || ['Use of English'];
+                if (!list.includes(subject)) setSubject(list[0]);
+              }}
               className="rounded-lg border border-white/10 bg-[#16181F] px-3 py-2 text-xs text-white"
             >
               {assignedDepts.map((d) => (

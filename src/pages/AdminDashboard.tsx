@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { addDoc, collection, getDocs, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import {
+  AlertTriangle,
   Ban,
   CheckCircle2,
   Copy,
@@ -9,13 +10,16 @@ import {
   LogOut,
   Newspaper,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
   Unlock,
   UserPlus,
+  X,
   XCircle,
 } from 'lucide-react';
 import { NotificationBell } from '../components/NotificationBell';
@@ -24,21 +28,31 @@ import { DEPARTMENTS_CONFIG, SEED_NEWS_BRIEFINGS, SIFL_ASSETS } from '../data/se
 import { db, handleFirestoreError, OperationType, PRIMARY_ADMIN_EMAIL } from '../lib/firebase';
 import { useRouter } from '../lib/router';
 import {
+  adminRemoveExtraDepartments,
+  adminResetStudentJambCombo,
   approveOrPromoteTutor,
+  approveStudentAccessCode,
+  auditParticipantIntegrity,
+  cleanupIntegrityIssue,
   deleteNewsBriefing,
   enforceAndCreateStaffMember,
+  extractPrimaryDepartments,
   fetchOrCreatePrimaryAdminMockCode,
   generateDepartmentAccessCodes,
   markStudentStanding,
   normalizePhoneDigits,
+  PRIMARY_DEPARTMENTS,
   rejectTutorApplication,
   removeStaffRole,
   removeStudentPermanently,
+  resendStudentAccessCode,
   rotatePrimaryAdminMockCode,
   saveNewsBriefing,
+  syncAllMembersGeneralDepartment,
   toggleMockLock,
   updateCmsConfig,
   updateStudentAdminLocks,
+  type IntegrityIssue,
 } from '../lib/siflService';
 import type {
   AccessCodeRecord,
@@ -46,12 +60,38 @@ import type {
   HostelItem,
   NewsBriefingItem,
   NewsCategory,
+  PrimaryDepartmentName,
   ProductItem,
   StaffInviteItem,
   UserProfile,
 } from '../types/sifl';
 
 const ALL_DEPTS: DepartmentName[] = ['Science', 'Art', 'Commercial', 'General'];
+
+type StudentSortOption =
+  | 'newest'
+  | 'oldest'
+  | 'with_code'
+  | 'best'
+  | 'disqualified'
+  | 'up_to_date'
+  | 'az'
+  | 'za';
+
+function getCreatedTimestampMs(val: unknown): number {
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  if (typeof val === 'string') {
+    const parsed = Date.parse(val);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (typeof val === 'object') {
+    const obj = val as { toMillis?: () => number; seconds?: number };
+    if (typeof obj.toMillis === 'function') return obj.toMillis();
+    if (typeof obj.seconds === 'number') return obj.seconds * 1000;
+  }
+  return 0;
+}
 
 const NEWS_CATEGORIES: Array<{ id: NewsCategory; label: string }> = [
   { id: 'jamb_meeting', label: 'Upcoming JAMB Meetings' },
@@ -70,7 +110,7 @@ type AdminTab =
   | 'cms';
 
 export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab = 'overview' }) => {
-  const { profile, firebaseUser, globalConfig, logout } = useAuth();
+  const { profile, firebaseUser, globalConfig, notifications, markNotificationRead, logout } = useAuth();
   const { navigate } = useRouter();
   const [tab, setTab] = useState<AdminTab>(initialTab);
 
@@ -83,15 +123,28 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [hostels, setHostels] = useState<HostelItem[]>([]);
 
-  // Core Feature 1: Add Student -> Dept Access Code
+  // Core Feature 1: Add Student -> Single Primary Dept + automatic General
   const [stuName, setStuName] = useState('');
   const [stuEmail, setStuEmail] = useState('');
   const [stuPhone, setStuPhone] = useState('');
-  const [stuDepts, setStuDepts] = useState<DepartmentName[]>(['Science']);
+  const [stuPrimaryDept, setStuPrimaryDept] = useState<PrimaryDepartmentName>('Science');
   const [generatedCodes, setGeneratedCodes] = useState<Array<{ department: DepartmentName; code: string }>>([]);
 
-  // Core Feature 2: Smart Filter Search & Student Lock Controls
+  // Core Feature 2: Smart Filter Search, Dept Filter, Sort Controls & Selected Dept Chip
   const [searchQuery, setSearchQuery] = useState('');
+  const [deptFilter, setDeptFilter] = useState<'all' | PrimaryDepartmentName>('all');
+  const [sortBy, setSortBy] = useState<StudentSortOption>('newest');
+  const [activeDeptRemoveTarget, setActiveDeptRemoveTarget] = useState<string | null>(null);
+
+  // Integrity Audit & Real-Time New Member Popup State
+  const [auditReport, setAuditReport] = useState<{
+    realStudentsCount: number;
+    realStaffCount: number;
+    issues: IntegrityIssue[];
+    missingGeneralUids: string[];
+  } | null>(null);
+  const [auditModalOpen, setAuditModalOpen] = useState(false);
+  const [auditing, setAuditing] = useState(false);
 
   // Staff / Tutor Approvals & Creation
   const [staffName, setStaffName] = useState('');
@@ -145,6 +198,11 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
     setCmsAnnouncement(globalConfig.announcement || '');
   }, [globalConfig]);
 
+  const cleanRealUsers = useMemo(
+    () => rawUsers.filter((u) => !u.uid.startsWith('stu_') && !u.uid.startsWith('staff_')),
+    [rawUsers]
+  );
+
   const allUsers = useMemo(() => {
     const codesByEmail = new Map<string, AccessCodeRecord[]>();
     rawAccessCodes.forEach((rec) => {
@@ -153,20 +211,62 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
       arr.push(rec);
       codesByEmail.set(key, arr);
     });
-    return rawUsers.map((u) => ({
+    return cleanRealUsers.map((u) => ({
       ...u,
       accessCodes: codesByEmail.get((u.email || '').toLowerCase()) || [],
     }));
-  }, [rawUsers, rawAccessCodes]);
+  }, [cleanRealUsers, rawAccessCodes]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return allUsers;
-    return allUsers.filter((u) => {
-      const hay = `${u.memberId || ''} ${u.name || ''} ${u.email || ''} ${u.phone || ''} ${u.profileCode || ''} ${u.regNumber || ''} ${(u.departments || []).join(' ')} ${u.accessCodes.map((c) => c.code).join(' ')}`.toLowerCase();
+    const filtered = allUsers.filter((u) => {
+      if (deptFilter !== 'all') {
+        const hasDept = Array.isArray(u.departments) && u.departments.includes(deptFilter);
+        if (!hasDept) return false;
+      }
+      if (!q) return true;
+      const hay = `${u.memberId || ''} ${u.name || ''} ${u.email || ''} ${u.phone || ''} ${u.profileCode || ''} ${u.regNumber || ''} ${(u.departments || []).join(' ')} ${(u.jambSubjects || []).join(' ')} ${u.accessCodes.map((c) => c.code).join(' ')}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [allUsers, searchQuery]);
+
+    const sorted = [...filtered];
+    sorted.sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          return getCreatedTimestampMs(b.createdAt) - getCreatedTimestampMs(a.createdAt);
+        case 'oldest':
+          return getCreatedTimestampMs(a.createdAt) - getCreatedTimestampMs(b.createdAt);
+        case 'with_code': {
+          const codeDiff = (b.accessCodes.length > 0 ? 1 : 0) - (a.accessCodes.length > 0 ? 1 : 0);
+          if (codeDiff !== 0) return codeDiff;
+          return (a.name || '').localeCompare(b.name || '');
+        }
+        case 'best': {
+          const bestDiff = (b.isBestStudent ? 1 : 0) - (a.isBestStudent ? 1 : 0);
+          if (bestDiff !== 0) return bestDiff;
+          return (a.name || '').localeCompare(b.name || '');
+        }
+        case 'disqualified': {
+          const disqDiff = (b.disqualified ? 1 : 0) - (a.disqualified ? 1 : 0);
+          if (disqDiff !== 0) return disqDiff;
+          return (a.name || '').localeCompare(b.name || '');
+        }
+        case 'up_to_date': {
+          const bCount = Array.isArray(b.completedMocks) ? b.completedMocks.length : 0;
+          const aCount = Array.isArray(a.completedMocks) ? a.completedMocks.length : 0;
+          if (bCount !== aCount) return bCount - aCount;
+          return (a.name || '').localeCompare(b.name || '');
+        }
+        case 'az':
+          return (a.name || '').localeCompare(b.name || '');
+        case 'za':
+          return (b.name || '').localeCompare(a.name || '');
+        default:
+          return 0;
+      }
+    });
+    return sorted;
+  }, [allUsers, searchQuery, deptFilter, sortBy]);
 
   const reloadAdminData = async () => {
     if (!isAdmin) return;
@@ -188,9 +288,27 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
     }
   };
 
+  const runIntegrityCheck = async (autoOpenIfIssues = false) => {
+    if (!isAdmin) return;
+    setAuditing(true);
+    try {
+      const report = await auditParticipantIntegrity();
+      setAuditReport(report);
+      if (autoOpenIfIssues && report.issues.length > 0) {
+        setAuditModalOpen(true);
+      }
+    } catch {
+      // handled gracefully
+    } finally {
+      setAuditing(false);
+    }
+  };
+
   useEffect(() => {
     reloadAdminData();
     if (!isAdmin) return;
+
+    runIntegrityCheck(true);
 
     if (isPrimaryAdmin && profile?.email) {
       fetchOrCreatePrimaryAdminMockCode(profile.email)
@@ -262,11 +380,13 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
         name: stuName,
         email: stuEmail,
         phone: cleanPhone,
-        departments: stuDepts,
+        departments: [stuPrimaryDept],
         createdByUid: firebaseUser.uid,
       });
       setGeneratedCodes(res.codes);
-      setFeedback(`Student ${stuName} (${res.memberId}) enrolled and notified in Realtime.`);
+      setFeedback(
+        `Student ${stuName} (${res.memberId}) enrolled in ${stuPrimaryDept} + General and notified in Realtime.`
+      );
       setStuName('');
       setStuEmail('');
       setStuPhone('');
@@ -289,11 +409,113 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
     setBusy(true);
     try {
       await removeStudentPermanently(student);
+      await runIntegrityCheck(false);
       setFeedback(
         `Permanently deleted ${student.name} (${student.email}) from SIFL and Firestore. They must log in or create an account again to rejoin.`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to permanently remove student.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleApproveCode = async (codeRecord: AccessCodeRecord) => {
+    setError('');
+    setFeedback('');
+    setBusy(true);
+    try {
+      await approveStudentAccessCode(codeRecord);
+      setFeedback(`Approved Access Code ${codeRecord.code} for ${codeRecord.studentName}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to approve access code.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResendCode = async (student: UserProfile, previousCode?: AccessCodeRecord) => {
+    if (!firebaseUser) return;
+    setError('');
+    setFeedback('');
+    setBusy(true);
+    try {
+      const fresh = await resendStudentAccessCode({
+        student,
+        previousCode,
+        adminUid: firebaseUser.uid,
+      });
+      setFeedback(`Re-sent fresh Access Code ${fresh} to ${student.name}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to re-send access code.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveExtraDept = async (
+    student: UserProfile,
+    deptToRemove: PrimaryDepartmentName
+  ) => {
+    const primaries = extractPrimaryDepartments(student.departments);
+    const keepPrimary = primaries.find((d) => d !== deptToRemove);
+    if (!keepPrimary) return;
+    setActiveDeptRemoveTarget(null);
+    setError('');
+    setFeedback('');
+    setBusy(true);
+    try {
+      await adminRemoveExtraDepartments({ student, keepPrimary });
+      await runIntegrityCheck(false);
+      setFeedback(
+        `Removed ${deptToRemove} from ${student.name}. Standardized strictly to ${keepPrimary} + General.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to remove department.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResetCombo = async (student: UserProfile) => {
+    setError('');
+    setFeedback('');
+    setBusy(true);
+    try {
+      await adminResetStudentJambCombo(student);
+      setFeedback(`Reset JAMB Subject Combination for ${student.name}. Student can now re-select subjects.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to reset subject combination.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCleanupIssue = async (issue: IntegrityIssue) => {
+    setError('');
+    setFeedback('');
+    setBusy(true);
+    try {
+      await cleanupIntegrityIssue(issue);
+      await runIntegrityCheck(false);
+      setFeedback(`Cleaned broken/orphaned record: ${issue.label}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to remove orphaned record.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSyncGeneralAll = async () => {
+    setError('');
+    setFeedback('');
+    setBusy(true);
+    try {
+      const updatedCount = await syncAllMembersGeneralDepartment();
+      await runIntegrityCheck(false);
+      setFeedback(`Synced universal General Class to ${updatedCount} existing member(s).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sync General department.');
     } finally {
       setBusy(false);
     }
@@ -523,11 +745,158 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
   const pendingTutors = allUsers.filter((u) => u.tutorStatus === 'pending');
   const partnerAdmins = allUsers.filter((u) => u.role === 'partner_admin');
   const tutors = allUsers.filter((u) => u.role === 'tutor' || u.isTutor === true);
+  const unreadNewMemberNotif = notifications.find((n) => !n.read && n.type === 'new_member');
 
   return (
     <div className="sifl-hero-glow min-h-screen py-8 text-white">
+      {/* Real-Time New Member Popup Notification */}
+      {unreadNewMemberNotif && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border-2 border-[#F59E0B] bg-[#16181F] p-6 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 text-[#F59E0B]">
+                <Sparkles className="h-5 w-5" />
+                <h2 className="font-display text-lg font-bold text-white">
+                  New Member Registered Live
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => markNotificationRead(unreadNewMemberNotif.id)}
+                className="rounded-lg p-1 text-zinc-400 hover:text-white cursor-pointer"
+                aria-label="Dismiss"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-sm font-semibold text-white">{unreadNewMemberNotif.title}</p>
+            <p className="text-xs leading-relaxed text-zinc-300">{unreadNewMemberNotif.message}</p>
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  markNotificationRead(unreadNewMemberNotif.id);
+                  setTab('search');
+                }}
+                className="flex-1 rounded-lg bg-[#F59E0B] py-2.5 text-xs font-bold text-[#0E0F13] hover:bg-[#FFB020] cursor-pointer"
+              >
+                Review in Students Console
+              </button>
+              <button
+                type="button"
+                onClick={() => markNotificationRead(unreadNewMemberNotif.id)}
+                className="rounded-lg border border-white/15 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Firestore Participant & Log Integrity Audit Popup Modal */}
+      {auditModalOpen && auditReport && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-2xl border border-amber-500/50 bg-[#16181F] p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-bold text-white flex items-center gap-2">
+                  <AlertTriangle className="h-5 w-5 text-[#F59E0B]" />
+                  Participant &amp; Firestore Log Integrity Audit
+                </h2>
+                <p className="mt-1 text-xs text-zinc-400">
+                  Real Firestore Users: <strong className="text-white">{auditReport.realStudentsCount}</strong> students · <strong className="text-white">{auditReport.realStaffCount}</strong> staff · Flagged anomalies: <strong className="text-[#F59E0B]">{auditReport.issues.length}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAuditModalOpen(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+              {auditReport.issues.length === 0 ? (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 text-xs text-emerald-200">
+                  All Firestore participant records, access codes, phone locks, and mock logs are clean and synchronized.
+                </div>
+              ) : (
+                auditReport.issues.map((issue) => (
+                  <div
+                    key={issue.id}
+                    className="flex flex-col justify-between gap-2 rounded-xl border border-white/10 bg-[#0E0F13] p-3.5 text-xs sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <p className="font-semibold text-white">{issue.label}</p>
+                      <p className="mt-0.5 text-zinc-400">{issue.detail}</p>
+                    </div>
+                    {issue.kind === 'multi_department_student' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuditModalOpen(false);
+                          setTab('search');
+                        }}
+                        className="rounded-lg bg-[#F59E0B] px-3 py-1.5 text-[11px] font-bold text-[#0E0F13] shrink-0 cursor-pointer"
+                      >
+                        Resolve in Console
+                      </button>
+                    ) : issue.kind !== 'missing_phone_student' ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleCleanupIssue(issue)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-500/40 px-3 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-950/40 shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Delete Record
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuditModalOpen(false);
+                          setTab('search');
+                        }}
+                        className="rounded-lg border border-white/15 px-3 py-1.5 text-[11px] font-semibold text-zinc-200 shrink-0 cursor-pointer"
+                      >
+                        Inspect Student
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+              {auditReport.missingGeneralUids.length > 0 ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleSyncGeneralAll}
+                  className="rounded-lg border border-[#F59E0B]/50 bg-[#1B170D] px-3.5 py-2 text-xs font-semibold text-[#F59E0B] cursor-pointer"
+                >
+                  Sync General Class to {auditReport.missingGeneralUids.length} Member(s)
+                </button>
+              ) : (
+                <span className="text-[11px] text-emerald-400">All users belong to General Class</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setAuditModalOpen(false)}
+                className="rounded-lg bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
+              >
+                Close Audit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-7">
-        {/* Neutral Header — No "Primary Admin" Showcase */}
+        {/* Neutral Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center">
           <div>
             <p className="text-xs font-medium text-[#F59E0B]">
@@ -539,6 +908,13 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <NotificationBell />
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#16181F] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:text-white cursor-pointer"
+            >
+              Student Console
+            </button>
             <button
               type="button"
               onClick={() => navigate('/tutor')}
@@ -617,9 +993,37 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
         {/* TAB: OVERVIEW ANALYTICS */}
         {tab === 'overview' && (
           <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#16181F] px-5 py-3.5">
+              <div className="text-xs text-zinc-300">
+                <strong className="text-white">Firestore Sync Monitor:</strong>{' '}
+                {auditReport
+                  ? `${auditReport.realStudentsCount} active student(s) · ${auditReport.issues.length} integrity flag(s)`
+                  : 'Scanning Firestore participants & logs...'}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={auditing}
+                  onClick={() => {
+                    runIntegrityCheck(false).then(() => setAuditModalOpen(true));
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                    auditReport && auditReport.issues.length > 0
+                      ? 'bg-[#F59E0B] text-[#0E0F13]'
+                      : 'border border-white/15 bg-[#0E0F13] text-white'
+                  }`}
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {auditing
+                    ? 'Auditing...'
+                    : `Inspect Audit (${auditReport?.issues.length || 0})`}
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               <div className="rounded-xl border border-white/10 bg-[#16181F] p-5">
-                <p className="text-xs text-zinc-400">Total Students</p>
+                <p className="text-xs text-zinc-400">Real Firestore Students</p>
                 <p className="mt-2 font-mono-tabular text-2xl font-bold text-white">{studentUsers.length}</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#16181F] p-5">
@@ -772,23 +1176,17 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-zinc-300">Departments (Multi-Select)</label>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {ALL_DEPTS.map((dept) => {
-                    const active = stuDepts.includes(dept);
+                <label className="block text-xs font-medium text-zinc-300">
+                  Primary Department (Strictly 1 + Universal General Class)
+                </label>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {PRIMARY_DEPARTMENTS.map((dept) => {
+                    const active = stuPrimaryDept === dept;
                     return (
                       <button
                         key={dept}
                         type="button"
-                        onClick={() =>
-                          setStuDepts((prev) =>
-                            prev.includes(dept)
-                              ? prev.length > 1
-                                ? prev.filter((d) => d !== dept)
-                                : prev
-                              : [...prev, dept]
-                          )
-                        }
+                        onClick={() => setStuPrimaryDept(dept)}
                         className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
                           active
                             ? 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
@@ -800,6 +1198,9 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
                     );
                   })}
                 </div>
+                <p className="mt-1 text-[11px] text-zinc-400">
+                  General Class is automatically added alongside {stuPrimaryDept}.
+                </p>
               </div>
 
               <button
@@ -835,26 +1236,62 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
           </div>
         )}
 
-        {/* TAB: SMART FILTER SEARCH & STUDENT LOCKS (Profile Code, Reg No, Score (2), BEST, Disqualify) */}
+        {/* TAB: SMART FILTER SEARCH, ACCESS CODE APPROVALS & STUDENT LOCKS */}
         {tab === 'search' && (
           <div className="rounded-2xl border border-white/10 bg-[#16181F] p-6 space-y-5">
             <div>
               <h2 className="font-display text-lg font-semibold text-white">
-                Student Search, Profile Locks &amp; JAMB Score (2) Controls
+                Student Search, Department Cleanup, Access Codes &amp; JAMB Locks
               </h2>
               <p className="mt-1 text-xs text-zinc-400">
-                Search by Name, Email, Phone, Member ID, Profile Code, Reg Number, or Access Code. Lock/unlock student Profile Code, Reg Number, and YOUR JAMB SCORE (2).
+                Filter by department, sort records, approve or re-send Access Codes, remove duplicate primary departments, reset locked JAMB Subject Combinations, and control Profile Code / Reg No / Score (2).
               </p>
             </div>
-            <div className="relative max-w-lg">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
-                placeholder="Type phone, email, name, profile code, or SIFL-SCI..."
-                className="w-full rounded-lg border border-white/10 bg-[#0E0F13] py-2.5 pl-10 pr-4 text-sm text-white focus:border-[#F59E0B] focus:outline-none"
-              />
+
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="relative flex-1 max-w-lg">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  placeholder="Type phone, email, name, profile code, or SIFL-SCI..."
+                  className="w-full rounded-lg border border-white/10 bg-[#0E0F13] py-2.5 pl-10 pr-4 text-sm text-white focus:border-[#F59E0B] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {(['all', 'Art', 'Science', 'Commercial'] as const).map((df) => (
+                  <button
+                    key={df}
+                    type="button"
+                    onClick={() => setDeptFilter(df)}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer ${
+                      deptFilter === df
+                        ? 'bg-[#F59E0B] text-[#0E0F13]'
+                        : 'border border-white/10 bg-[#0E0F13] text-zinc-300 hover:text-white'
+                    }`}
+                  >
+                    {df === 'all' ? 'All Depts' : df}
+                  </button>
+                ))}
+
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as StudentSortOption)}
+                  aria-label="Sort students"
+                  className="rounded-lg border border-white/15 bg-[#0E0F13] px-3 py-2 text-xs font-semibold text-white focus:border-[#F59E0B] focus:outline-none"
+                >
+                  <option value="newest">Sort: Newest</option>
+                  <option value="oldest">Sort: Oldest</option>
+                  <option value="with_code">Sort: With Access Code</option>
+                  <option value="best">Sort: Best Student</option>
+                  <option value="disqualified">Sort: Disqualified</option>
+                  <option value="up_to_date">Sort: Up to Date with Mocks</option>
+                  <option value="az">Sort: A – Z</option>
+                  <option value="za">Sort: Z – A</option>
+                </select>
+              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -862,128 +1299,263 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
                 <thead className="border-b border-white/10 text-zinc-400">
                   <tr>
                     <th className="py-3 pr-4">Scholar / Contact</th>
-                    <th className="py-3 pr-4">Role / Depts</th>
-                    <th className="py-3 pr-4">Profile / Reg / Target (1) / Real (2)</th>
+                    <th className="py-3 pr-4">Role / Depts &amp; Access Codes</th>
+                    <th className="py-3 pr-4">Profile / Reg / Subjects / Scores</th>
                     <th className="py-3 pr-4">Field Locks (Admin)</th>
                     <th className="py-3">Standing</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
-                  {searchResults.map((u) => (
-                    <tr key={u.uid} className="hover:bg-white/[0.02] align-top">
-                      <td className="py-3 pr-4">
-                        <p className="font-semibold text-white">{u.name}</p>
-                        <p className="font-mono-tabular text-[#F59E0B]">{u.memberId || u.uid.slice(0, 8)}</p>
-                        <p className="text-zinc-400">{u.phone || '—'} · {u.email}</p>
-                      </td>
-                      <td className="py-3 pr-4 text-zinc-300">
-                        <p className="font-semibold">
-                          {u.role === 'partner_admin' && u.isTutor ? 'partner_admin + tutor' : u.role}
-                        </p>
-                        <p className="text-zinc-400">{(u.departments || []).join(', ')}</p>
-                        <p className="font-mono-tabular text-[11px] text-[#F59E0B] mt-0.5">
-                          {u.accessCodes.length > 0 ? u.accessCodes.map((c) => c.code).join(', ') : 'No Code'}
-                        </p>
-                      </td>
-                      <td className="py-3 pr-4 text-zinc-300 space-y-1">
-                        <p>Profile: <span className="font-mono-tabular text-white">{u.profileCode || '—'}</span></p>
-                        <p>Reg No: <span className="font-mono-tabular text-white">{u.regNumber || '—'}</span></p>
-                        <p>
-                          Score (1): <strong className="text-[#F59E0B]">{u.expectedJambScore ?? '—'}</strong> ·
-                          Score (2): <strong className="text-emerald-400">{u.realJambScore ?? '—'}</strong>
-                        </p>
-                      </td>
-                      <td className="py-3 pr-4">
-                        {u.role === 'student' ? (
-                          <div className="flex flex-col gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStudentLock(u, 'profileCodeLocked')}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
-                                u.profileCodeLocked
-                                  ? 'bg-amber-950/50 border border-amber-500/40 text-amber-300'
-                                  : 'bg-white/5 border border-white/10 text-zinc-300'
-                              }`}
-                            >
-                              {u.profileCodeLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
-                              Profile Code: {u.profileCodeLocked ? 'Locked' : 'Open'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStudentLock(u, 'regNumberLocked')}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
-                                u.regNumberLocked
-                                  ? 'bg-amber-950/50 border border-amber-500/40 text-amber-300'
-                                  : 'bg-white/5 border border-white/10 text-zinc-300'
-                              }`}
-                            >
-                              {u.regNumberLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
-                              Reg No: {u.regNumberLocked ? 'Locked' : 'Open'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStudentLock(u, 'realJambScoreUnlocked')}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
-                                u.realJambScoreUnlocked
-                                  ? 'bg-emerald-950/50 border border-emerald-500/40 text-emerald-300'
-                                  : 'bg-white/5 border border-white/10 text-zinc-300'
-                              }`}
-                            >
-                              {u.realJambScoreUnlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                              Score (2): {u.realJambScoreUnlocked ? 'Open' : 'Locked'}
-                            </button>
+                  {searchResults.map((u) => {
+                    const userPrimaries = extractPrimaryDepartments(u.departments);
+                    const hasDuplicateDepts = u.role === 'student' && userPrimaries.length > 1;
+                    return (
+                      <tr key={u.uid} className="hover:bg-white/[0.02] align-top">
+                        <td className="py-3 pr-4">
+                          <p className="font-semibold text-white">{u.name}</p>
+                          <p className="font-mono-tabular text-[#F59E0B]">{u.memberId || u.uid.slice(0, 8)}</p>
+                          <p className="text-zinc-400">{u.phone || '—'} · {u.email}</p>
+                          <p className="text-[11px] text-zinc-500 mt-0.5">
+                            Mocks: {Array.isArray(u.completedMocks) ? u.completedMocks.length : 0}/25
+                          </p>
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-300 space-y-2">
+                          <p className="font-semibold">
+                            {u.role === 'partner_admin' && u.isTutor ? 'partner_admin + tutor' : u.role}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {userPrimaries.map((pd) => {
+                              const chipKey = `${u.uid}:${pd}`;
+                              const expanded = activeDeptRemoveTarget === chipKey;
+                              return (
+                                <div key={pd} className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={!hasDuplicateDepts}
+                                    onClick={() =>
+                                      hasDuplicateDepts &&
+                                      setActiveDeptRemoveTarget(expanded ? null : chipKey)
+                                    }
+                                    className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                                      hasDuplicateDepts
+                                        ? 'border border-amber-500/60 bg-amber-950/40 text-amber-200 cursor-pointer'
+                                        : 'border border-white/10 bg-[#0E0F13] text-zinc-300 cursor-default'
+                                    }`}
+                                    title={hasDuplicateDepts ? 'Click to show REMOVE option' : undefined}
+                                  >
+                                    {pd}
+                                  </button>
+                                  {hasDuplicateDepts && expanded && (
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => handleRemoveExtraDept(u, pd)}
+                                      className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white hover:bg-red-500 cursor-pointer"
+                                    >
+                                      REMOVE
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
+                            {u.departments?.includes('General') && (
+                              <span className="rounded border border-white/10 bg-[#0E0F13] px-2 py-0.5 text-[11px] text-zinc-400">
+                                General
+                              </span>
+                            )}
                           </div>
-                        ) : (
-                          <span className="text-zinc-500">—</span>
-                        )}
-                      </td>
-                      <td className="py-3">
-                        {u.role === 'student' ? (
-                          <div className="flex flex-col gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStanding(u, 'isBestStudent')}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                                u.isBestStudent
-                                  ? 'bg-[#F59E0B]/20 border border-[#F59E0B] text-[#F59E0B]'
-                                  : 'bg-white/5 border border-white/10 text-zinc-300'
-                              }`}
-                            >
-                              <Star className="h-3 w-3" />
-                              {u.isBestStudent ? 'BEST Student' : 'Mark BEST'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStanding(u, 'disqualified')}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                                u.disqualified
-                                  ? 'bg-red-950/50 border border-red-500/40 text-red-300'
-                                  : 'bg-white/5 border border-white/10 text-zinc-300'
-                              }`}
-                            >
-                              <Ban className="h-3 w-3" />
-                              {u.disqualified ? 'Disqualified' : 'Disqualify'}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => handleRemoveStudent(u)}
-                              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-50 ${
-                                confirmRemoveKey === `stu_del:${u.uid}`
-                                  ? 'bg-red-600 text-white'
-                                  : 'border border-red-500/40 text-red-300 hover:bg-red-950/30'
-                              }`}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                              {confirmRemoveKey === `stu_del:${u.uid}` ? 'Confirm Delete Permanently?' : 'Remove Permanently'}
-                            </button>
+                          {hasDuplicateDepts && (
+                            <p className="text-[10px] text-amber-400">
+                              Duplicate depts detected — click a badge to REMOVE extra.
+                            </p>
+                          )}
+
+                          {/* Access Code Badges + Approve / Resend */}
+                          <div className="space-y-1.5 pt-1">
+                            {u.accessCodes.length > 0 ? (
+                              u.accessCodes.map((c) => {
+                                const isActiveApproved = c.active && c.adminApproved !== false && c.studentStatus !== 'rejected';
+                                const statusLabel = isActiveApproved
+                                  ? 'Active'
+                                  : c.studentStatus === 'rejected'
+                                    ? 'Rejected by Student'
+                                    : c.studentStatus === 'accepted'
+                                      ? 'Accepted · Needs Approval'
+                                      : 'Pending Student';
+                                return (
+                                  <div key={c.code} className="rounded-lg border border-white/10 bg-[#0E0F13] p-2 space-y-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="font-mono-tabular font-bold text-[#F59E0B]">{c.code}</span>
+                                      <span
+                                        className={`text-[10px] font-semibold ${
+                                          isActiveApproved
+                                            ? 'text-emerald-400'
+                                            : c.studentStatus === 'rejected'
+                                              ? 'text-red-400'
+                                              : 'text-amber-300'
+                                        }`}
+                                      >
+                                        {statusLabel}
+                                      </span>
+                                    </div>
+                                    {u.role === 'student' && (
+                                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                        {!isActiveApproved && (
+                                          <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => handleApproveCode(c)}
+                                            className="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-emerald-500 cursor-pointer"
+                                          >
+                                            Approve Code
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          disabled={busy}
+                                          onClick={() => handleResendCode(u, c)}
+                                          className="rounded border border-amber-500/40 px-2 py-0.5 text-[10px] font-semibold text-[#F59E0B] hover:bg-amber-950/30 cursor-pointer"
+                                        >
+                                          Resend New Code
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })
+                            ) : u.role === 'student' ? (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleResendCode(u)}
+                                className="rounded border border-[#F59E0B]/40 px-2.5 py-1 text-[10px] font-semibold text-[#F59E0B] hover:bg-[#F59E0B]/10 cursor-pointer"
+                              >
+                                Issue / Send Access Code
+                              </button>
+                            ) : null}
                           </div>
-                        ) : (
-                          <span className="text-zinc-500">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-300 space-y-1">
+                          <p>Profile: <span className="font-mono-tabular text-white">{u.profileCode || '—'}</span></p>
+                          <p>Reg No: <span className="font-mono-tabular text-white">{u.regNumber || '—'}</span></p>
+                          <p>
+                            Score (1): <strong className="text-[#F59E0B]">{u.expectedJambScore ?? '—'}</strong> ·
+                            Score (2): <strong className="text-emerald-400">{u.realJambScore ?? '—'}</strong>
+                          </p>
+                          <div className="pt-1">
+                            <p className="text-[11px] text-zinc-400">
+                              Subjects:{' '}
+                              <span className="text-zinc-200">
+                                {Array.isArray(u.jambSubjects) && u.jambSubjects.length > 0
+                                  ? u.jambSubjects.join(', ')
+                                  : 'Not locked yet'}
+                              </span>
+                            </p>
+                            {u.role === 'student' && u.subjectComboLocked && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleResetCombo(u)}
+                                className="mt-1 inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-[10px] font-semibold text-[#F59E0B] hover:bg-amber-950/30 cursor-pointer"
+                              >
+                                <RotateCcw className="h-2.5 w-2.5" />
+                                Remove / Reset Combo
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-3 pr-4">
+                          {u.role === 'student' ? (
+                            <div className="flex flex-col gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStudentLock(u, 'profileCodeLocked')}
+                                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                                  u.profileCodeLocked
+                                    ? 'bg-amber-950/50 border border-amber-500/40 text-amber-300'
+                                    : 'bg-white/5 border border-white/10 text-zinc-300'
+                                }`}
+                              >
+                                {u.profileCodeLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
+                                Profile Code: {u.profileCodeLocked ? 'Locked' : 'Open'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStudentLock(u, 'regNumberLocked')}
+                                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                                  u.regNumberLocked
+                                    ? 'bg-amber-950/50 border border-amber-500/40 text-amber-300'
+                                    : 'bg-white/5 border border-white/10 text-zinc-300'
+                                }`}
+                              >
+                                {u.regNumberLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
+                                Reg No: {u.regNumberLocked ? 'Locked' : 'Open'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStudentLock(u, 'realJambScoreUnlocked')}
+                                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                                  u.realJambScoreUnlocked
+                                    ? 'bg-emerald-950/50 border border-emerald-500/40 text-emerald-300'
+                                    : 'bg-white/5 border border-white/10 text-zinc-300'
+                                }`}
+                              >
+                                {u.realJambScoreUnlocked ? <Unlock className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+                                Score (2): {u.realJambScoreUnlocked ? 'Open' : 'Locked'}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-zinc-500">—</span>
+                          )}
+                        </td>
+                        <td className="py-3">
+                          {u.role === 'student' ? (
+                            <div className="flex flex-col gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStanding(u, 'isBestStudent')}
+                                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                                  u.isBestStudent
+                                    ? 'bg-[#F59E0B]/20 border border-[#F59E0B] text-[#F59E0B]'
+                                    : 'bg-white/5 border border-white/10 text-zinc-300'
+                                }`}
+                              >
+                                <Star className="h-3 w-3" />
+                                {u.isBestStudent ? 'BEST Student' : 'Mark BEST'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStanding(u, 'disqualified')}
+                                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                                  u.disqualified
+                                    ? 'bg-red-950/50 border border-red-500/40 text-red-300'
+                                    : 'bg-white/5 border border-white/10 text-zinc-300'
+                                }`}
+                              >
+                                <Ban className="h-3 w-3" />
+                                {u.disqualified ? 'Disqualified' : 'Disqualify'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleRemoveStudent(u)}
+                                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-50 ${
+                                  confirmRemoveKey === `stu_del:${u.uid}`
+                                    ? 'bg-red-600 text-white'
+                                    : 'border border-red-500/40 text-red-300 hover:bg-red-950/30'
+                                }`}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                {confirmRemoveKey === `stu_del:${u.uid}` ? 'Confirm Delete Permanently?' : 'Remove Permanently'}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-zinc-500">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

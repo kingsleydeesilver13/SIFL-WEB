@@ -1,0 +1,77 @@
+i want you to fix the members/participant count and also make it correspond check all students logs 
+and remove promt the dmin throun pop up the memvber/ participant that is gonna have issues or is likely not in fire store 
+i need to fix participant issues 
+
+
+also i want filter in the student lock and console  i want it to be in a wy that i can sort  newest, oldest, those with access code, 
+best student, disqualified, those up to date with their mocks, arrage alphabetically, decending and accending order, by department either art , science or commercial
+
+new update 
+
+all students belongs to the general group and also u are to update it all members should belong to the general group 
+
+access code should be given on point of regisrtation as soon as u create and account u should be assigned your acces code straight admind can only approve ur access code at th students lock and concolse 
+
+chek the mock and make sure no questiuons are repeated i would upload some html so u can join up or merge the questions array the ones in the mock also  avoid repetition of question (dont take any other thing from the html 
+aside the question array merge it in to urs  sha add it up)
+
+
+also access code is to be shown boldly in the students dashborad and make sure they accept it and the admin to will aprrove it  the acceptance would be a popup on the dashboard it would show accep or rejet access code 
+
+if they reject the admins can resend it to them.
+
+also filter the group the departments would just be three ART, COMMERCIAL AND SCIENCE 
+general is for everyone 
+
+any one that is filtered to be in two deprat ment would be shown a popup telling them to forfiet one of it so they have to choose juat one
+
+also allow admin to remove any one that has tow department by clicking on the departmental code and presing REMOVE
+
+as per the mock
+
+art department has: use of eng, govt, lit, crs,irs,econs biology and marketing
+
+comercial department has : use of eng, govt,commerce, accounting, marketing,and  biology
+
+science separtment has : use of english, pysics, maths, bio , chemistry, and geography
+
+general mock would have : use of english, general knoledge and nigeria history
+
+
+remember the portal is strictly be department 
+
+
+all exixting members would be given a promt as to what is new to the members and what to do
+
+
+the mock would actually folow the one time jamb subject combination entry on the student dashboard 
+
+
+the thre subject each student choses on their dash borad would be what they are gonna do in the mock only the admins can remove it and tell them to re enter it but rest asuure it cant be changed by the members untill the admin gives prior accordance to it 
+
+linkthe web site to goggle news about education and overflow and also punch, vangaurd, jamb upates and admission sites so that i news can flow on the portal and if they clcik on it it takews them to the original sites actually 
+
+i want the news to be about education
+
+the unilag, lasu oou and yabatech should have their original logo on it and not just that animated one u put 
+
+create a putme page telling them it isnt available now
+
+
+
+i hope u do a great job thou
+
+sorry for the stress
+
+remember the admins/ tutor can swict to student console  
+
+
+
+
+any new member signin should be poped up on the admin screen 
+
+and new members would can chose just one depart ment aside general that is for everyone 
+
+
+
+thanks 

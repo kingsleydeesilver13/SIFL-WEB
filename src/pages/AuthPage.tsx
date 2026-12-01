@@ -4,9 +4,9 @@ import { SiflMark } from '../components/SiflLogo';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../lib/router';
 import { normalizePhoneDigits } from '../lib/siflService';
-import type { DepartmentName, UserProfile } from '../types/sifl';
+import type { DepartmentName, PrimaryDepartmentName, UserProfile } from '../types/sifl';
 
-const ALL_DEPTS: DepartmentName[] = ['Science', 'Art', 'Commercial', 'General'];
+const SELECTABLE_PRIMARY_DEPTS: PrimaryDepartmentName[] = ['Art', 'Commercial', 'Science'];
 
 export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> = ({ initialMode }) => {
   const {
@@ -28,7 +28,7 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [referralCode, setReferralCode] = useState('');
-  const [departments, setDepartments] = useState<DepartmentName[]>(['Science']);
+  const [primaryDept, setPrimaryDept] = useState<PrimaryDepartmentName>('Science');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -43,11 +43,7 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
     }
   };
 
-  const toggleDept = (dept: DepartmentName) => {
-    setDepartments((prev) =>
-      prev.includes(dept) ? (prev.length > 1 ? prev.filter((d) => d !== dept) : prev) : [...prev, dept]
-    );
-  };
+  const selectedDepartmentsForAuth: DepartmentName[] = [primaryDept, 'General'];
 
   const handleGoogle = async () => {
     setError('');
@@ -75,7 +71,7 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
       const cleanPhone = normalizePhoneDigits(phone);
       const created = await completeOnboarding({
         choice: accountChoice,
-        departments,
+        departments: selectedDepartmentsForAuth,
         phone: cleanPhone,
         name: pendingOnboarding?.user.displayName || name.trim() || undefined,
         referralCode,
@@ -108,7 +104,7 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
           email,
           password,
           phone: cleanPhone,
-          departments,
+          departments: selectedDepartmentsForAuth,
           choice: accountChoice,
           referralCode,
         });
@@ -181,20 +177,20 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
 
             <div>
               <label className="block text-xs font-medium text-zinc-300">
-                Select Department(s) {accountChoice === 'tutor' ? 'to Teach' : ''}
+                Select Strictly 1 Primary Department {accountChoice === 'tutor' ? 'to Teach' : ''}
               </label>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
-                {ALL_DEPTS.map((dept) => {
-                  const active = departments.includes(dept);
+              <div className="mt-1.5 grid grid-cols-3 gap-2">
+                {SELECTABLE_PRIMARY_DEPTS.map((dept) => {
+                  const active = primaryDept === dept;
                   return (
                     <button
                       key={dept}
                       type="button"
-                      onClick={() => toggleDept(dept)}
-                      className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      onClick={() => setPrimaryDept(dept)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                         active
                           ? 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
-                          : 'border-white/10 bg-[#0E0F13] text-zinc-400'
+                          : 'border-white/10 bg-[#0E0F13] text-zinc-400 hover:text-white'
                       }`}
                     >
                       {dept}
@@ -202,6 +198,9 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
                   );
                 })}
               </div>
+              <p className="mt-1 text-[11px] text-zinc-400">
+                General Class is included automatically for every SIFL member.
+              </p>
             </div>
 
             <div>
@@ -359,19 +358,21 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-300">Select Department(s)</label>
-                <div className="mt-1.5 grid grid-cols-2 gap-2">
-                  {ALL_DEPTS.map((dept) => {
-                    const active = departments.includes(dept);
+                <label className="block text-xs font-medium text-zinc-300">
+                  Select Strictly 1 Primary Department
+                </label>
+                <div className="mt-1.5 grid grid-cols-3 gap-2">
+                  {SELECTABLE_PRIMARY_DEPTS.map((dept) => {
+                    const active = primaryDept === dept;
                     return (
                       <button
                         key={dept}
                         type="button"
-                        onClick={() => toggleDept(dept)}
-                        className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        onClick={() => setPrimaryDept(dept)}
+                        className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                           active
                             ? 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
-                            : 'border-white/10 bg-[#0E0F13] text-zinc-400'
+                            : 'border-white/10 bg-[#0E0F13] text-zinc-400 hover:text-white'
                         }`}
                       >
                         {dept}
@@ -379,6 +380,9 @@ export const AuthPage: React.FC<{ initialMode: 'login' | 'signup' | 'forgot' }> 
                     );
                   })}
                 </div>
+                <p className="mt-1 text-[11px] text-zinc-400">
+                  General Class is included automatically for every SIFL member.
+                </p>
               </div>
             </>
           )}

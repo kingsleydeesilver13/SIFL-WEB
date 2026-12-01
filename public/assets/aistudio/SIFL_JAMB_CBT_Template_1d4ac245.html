@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071b3b">
+<title>SIFL | JAMB CBT Mock Template</title>
+<style>
+:root{--navy:#071b3b;--navy2:#0d2d5d;--blue:#174a8b;--orange:#ff9f1c;--gold:#ffc247;--ink:#13213a;--muted:#65738b;--paper:#f4f7fc;--line:#d9e2f0;--white:#fff;--green:#16845b;--red:#c53b4a;--shadow:0 12px 34px #071b3b14}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.topbar{background:linear-gradient(110deg,var(--navy),var(--navy2));color:white;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 4px 18px #071b3b24;position:sticky;top:0;z-index:20}.brand{display:flex;align-items:center;gap:12px}.logo-mark{height:45px;width:45px;border-radius:12px;background:var(--orange);color:var(--navy);display:grid;place-items:center;font-weight:1000;font-size:20px;letter-spacing:-2px;box-shadow:inset 0 0 0 2px #fff6}.brand h1{font-size:17px;margin:0;letter-spacing:.7px}.brand small{display:block;color:#d8e4f7;font-size:11px;margin-top:4px;letter-spacing:1.3px}.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{background:#ffffff14;border:1px solid #ffffff2c;border-radius:10px;padding:9px 12px;color:white;font-size:13px}.timer{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.btn{padding:10px 13px;border-radius:10px;font-weight:750;font-size:13px;transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}.btn-primary{background:var(--orange);color:var(--navy)}.btn-dark{background:var(--navy);color:white}.btn-light{background:#eaf0f9;color:var(--navy);border:1px solid var(--line)}.btn-danger{background:#ffebee;color:#a61e2b}.wrap{max-width:1450px;margin:22px auto;padding:0 18px}.notice{display:flex;gap:12px;align-items:center;background:#fff7e8;border:1px solid #ffdfa5;color:#754600;border-radius:13px;padding:12px 15px;margin-bottom:18px;font-size:13px;line-height:1.5}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{margin:0;font-size:16px}.subtle{color:var(--muted);font-size:12px}.question-area{padding:22px}.subject-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:17px}.tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;border-radius:7px;padding:6px 9px;background:#eaf1fb;color:var(--blue)}.tag.orange{background:#fff0d8;color:#8c5100}.q-number{font-weight:850;color:var(--navy);font-size:14px}.question-text{font-size:clamp(17px,2vw,21px);font-weight:750;line-height:1.55;margin:12px 0 20px;white-space:pre-wrap}.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--ink);line-height:1.45;width:100%;transition:.15s}.option:hover{border-color:#8ba9d5;background:#f8fbff}.option.selected{border-color:var(--orange);background:#fff6e7;box-shadow:0 0 0 2px #ff9f1c1c}.letter{width:29px;height:29px;flex:0 0 29px;border-radius:8px;background:#eaf0f9;display:grid;place-items:center;color:var(--navy);font-size:12px;font-weight:900}.option.selected .letter{background:var(--orange)}.q-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.btn-row{display:flex;gap:8px;flex-wrap:wrap}.side{display:grid;gap:16px}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px}.stat{background:#f5f8fd;border:1px solid var(--line);border-radius:11px;padding:12px}.stat strong{display:block;font-size:21px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}.nav-head{padding:15px 16px 10px;display:flex;justify-content:space-between;align-items:center}.nav-head h3{margin:0;font-size:14px}.nav-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:0 14px 15px}.nav-q{aspect-ratio:1;border-radius:8px;background:#edf2fa;border:1px solid #dce5f3;color:#244065;font-size:12px;font-weight:800;position:relative}.nav-q.current{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 0 0 2px #ff9f1c}.nav-q.answered{background:#dff5e9;border-color:#a7dec2;color:#126a46}.nav-q.flagged:after{content:"⚑";position:absolute;top:-6px;right:-3px;color:#d77900;font-size:13px;text-shadow:0 1px white}.nav-q.current.answered{background:var(--navy);color:white}.legend{display:flex;gap:10px;flex-wrap:wrap;padding:0 15px 15px;font-size:10px;color:var(--muted)}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}.tool-list{padding:14px;display:grid;gap:8px}.tool-list button{width:100%;text-align:left}.autosave{font-size:11px;color:var(--green);display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}.progress{height:6px;background:#e7edf7}.progress span{height:100%;display:block;background:linear-gradient(90deg,var(--blue),var(--orange));width:0;transition:width .2s}.footer{padding:20px;text-align:center;color:var(--muted);font-size:11px}.modal-backdrop{position:fixed;inset:0;background:#06142ddd;display:none;align-items:center;justify-content:center;padding:18px;z-index:100}.modal-backdrop.open{display:flex}.modal{background:white;width:min(620px,100%);border-radius:18px;box-shadow:0 25px 80px #0005;overflow:hidden;max-height:90vh;overflow-y:auto}.modal-head{background:var(--navy);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0}.modal-body{padding:20px}.calc-display{width:100%;padding:16px;border:1px solid var(--line);border-radius:10px;text-align:right;font-size:25px;margin-bottom:10px;background:#f6f8fc;color:var(--navy)}.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc-grid button{padding:13px 5px;background:#edf2fa;border-radius:9px;font-weight:800;color:var(--navy)}.calc-grid button.op{background:#fff0d8}.calc-grid button.eq{background:var(--orange)}.calc-grid button.wide{grid-column:span 2}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 20px}.result-box{padding:20px}.result-score{font-size:42px;font-weight:900;color:var(--navy)}.hidden{display:none!important}.small-note{font-size:12px;line-height:1.5;color:var(--muted)}.print-only{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.nav-panel{grid-column:1/-1}.nav-grid{grid-template-columns:repeat(10,minmax(0,1fr))}.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}}
+@media(max-width:560px){.topbar{padding:12px;position:static}.brand h1{font-size:14px}.brand small{font-size:9px}.logo-mark{height:38px;width:38px}.top-actions{gap:5px}.top-actions .pill{padding:8px}.top-actions .btn{padding:8px;font-size:11px}.wrap{padding:0 10px;margin:12px auto}.side{grid-template-columns:1fr}.nav-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.question-area{padding:16px}.panel-head{padding:14px 16px}.option{padding:11px}.q-footer{align-items:stretch}.btn-row{width:100%}.btn-row .btn{flex:1}}
+@media print{body{background:white}.topbar,.notice,.side,.q-footer,.progress,.no-print,.modal-backdrop{display:none!important}.wrap{margin:0;padding:0;max-width:none}.layout{display:block}.panel{border:0;box-shadow:none}.question-area{padding:0}.print-only{display:block}.question-text{font-size:14px}.option{padding:6px;border:1px solid #ddd}.option.selected{background:white;box-shadow:none;border:1px solid #555}.print-question{page-break-inside:avoid;margin-bottom:22px}.panel-head{padding:8px 0}.print-answer-key{display:block!important;page-break-before:always}.print-answer-key li{margin:5px 0}.print-instructions{font-size:11px;color:#333}}
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  
+  <div class="brand"><div class="logo-mark">SIFL</div><div><h1>SENATORS INTEGRATED FIRM LIMITED</h1><small>FREE JAMB CBT MOCK • ASSURED SUCCESS</small></div></div>
+  <div class="top-actions"><span class="pill">TIME LEFT: <span class="timer" id="timer">02:00:00</span></span><span class="pill" id="saveState">● Autosave ready</span><button class="btn btn-primary" id="submitTop">Submit test</button></div>
+</header>
+<div class="progress no-print"><span id="progressBar"></span></div>
+<main class="wrap">
+  <div class="notice no-print"><strong>NOTE</strong><span>This is an editable CBT template. Replace the sample questions in the <b>QUESTIONS</b> array near the bottom of this HTML file with your official practice questions before distributing it. Answers are saved locally on this device every 3 seconds.</span></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><div><h2 id="examTitle">SIFL JAMB CBT MOCK TEST</h2><div class="subtle" id="candidateLine">Candidate: Practice Candidate • Select the best answer (A–D)</div></div><span class="tag orange" id="questionCount">100 QUESTIONS</span></div>
+      <div class="question-area" id="questionArea">
+        <div class="subject-row"><span class="tag" id="subjectTag">GENERAL</span><span class="tag orange" id="sectionTag">SECTION A</span><span class="q-number" id="qNum">QUESTION 1 OF 100</span></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="options"></div>
+        <div class="q-footer no-print">
+          <div class="btn-row"><button class="btn btn-light" id="prevBtn">← Previous</button><button class="btn btn-light" id="flagBtn">⚑ Flag question</button><button class="btn btn-light" id="clearBtn">Clear answer</button></div>
+          <div class="btn-row"><button class="btn btn-dark" id="nextBtn">Next →</button></div>
+        </div>
+        <div class="print-only print-instructions">SIFL • Free JAMB CBT Mock • Candidate answers are shown with a marked option. For answer key, print after submitting.</div>
+      </div>
+    </section>
+    <aside class="side no-print">
+      <section class="panel">
+        <div class="panel-head"><h2>Test progress</h2><span class="autosave"><i class="dot"></i> Auto-save</span></div>
+        <div class="statgrid"><div class="stat"><strong id="answeredStat">0</strong><span>Answered</span></div><div class="stat"><strong id="unansweredStat">100</strong><span>Unanswered</span></div><div class="stat"><strong id="flaggedStat">0</strong><span>Flagged</span></div><div class="stat"><strong id="remainingStat">100</strong><span>Remaining</span></div></div>
+      </section>
+      <section class="panel nav-panel">
+        <div class="nav-head"><h3>Question navigator</h3><button class="btn btn-light" id="toggleNav">Hide</button></div>
+        <div id="navigatorContent"><div class="nav-grid" id="navGrid"></div><div class="legend"><span><i style="background:#edf2fa"></i>Not visited</span><span><i style="background:#dff5e9"></i>Answered</span><span><i style="background:#071b3b"></i>Current</span><span>⚑ Flagged</span></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Exam tools</h2></div>
+        <div class="tool-list"><button class="btn btn-light" id="calcOpen">▦ Open calculator</button><button class="btn btn-light" id="blurToggle">◉ Hide / show question area</button><button class="btn btn-light" id="printBtn">▤ Print questions & answers</button><button class="btn btn-light" id="exportBtn">⇩ Download response file</button><button class="btn btn-light" id="resumeBtn">↻ Restore saved attempt</button><button class="btn btn-danger" id="resetBtn">Start fresh attempt</button></div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">SIFL • SENATORS INTEGRATED FIRM LIMITED • ASSURED SUCCESS<br>Educational practice template. Not an official JAMB/WAEC product.</div>
+</main>
+<div class="modal-backdrop" id="calcModal" role="dialog" aria-modal="true" aria-label="Calculator">
+  <div class="modal"><div class="modal-head"><h3>Basic Calculator</h3><button class="btn btn-light" id="calcClose">Close ✕</button></div><div class="modal-body"><input class="calc-display" id="calcDisplay" value="0" aria-label="Calculator display" readonly><div class="calc-grid" id="calcKeys">
+  <button data-v="C" class="op">C</button><button data-v="(">(</button><button data-v=")">)</button><button data-v="÷" class="op">÷</button>
+  <button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="×" class="op">×</button>
+  <button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="-" class="op">−</button>
+  <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="+" class="op">+</button>
+  <button data-v="0" class="wide">0</button><button data-v=".">.</button><button data-v="=" class="eq">=</button>
+  </div><p class="small-note">Basic arithmetic only. The calculator does not access or change your answers.</p></div></div>
+</div>
+<div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true" aria-label="Submit test">
+  <div class="modal"><div class="modal-head"><h3 id="submitHeading">Submit your mock test?</h3><button class="btn btn-light" id="submitClose">Close ✕</button></div><div class="modal-body" id="submitBody"><p>Review your progress before submitting.</p></div><div class="modal-actions"><button class="btn btn-light" id="keepWorking">Keep working</button><button class="btn btn-primary" id="confirmSubmit">Submit test</button></div></div>
+</div>
+<script>
+/* ========================= EDIT YOUR QUESTIONS HERE =========================
+Each question object: {subject:"English", section:"Use of English", question:"...", options:["A text","B text","C text","D text"], answer:0, explanation:"..."}
+answer uses zero-based index: 0=A, 1=B, 2=C, 3=D.
+This template generates 100 editable placeholders below. Replace them with your own questions.
+============================================================================= */
+const QUESTIONS = Array.from({length:100},(_,i)=>({
+  subject:"General",
+  section:"Practice section",
+  question:`Template question ${i+1}: Replace this text with your JAMB-standard question.`,
+  options:["Option A — replace this","Option B — replace this","Option C — replace this","Option D — replace this"],
+  answer:null,
+  explanation:"Add the correct answer and a brief explanation here."
+}));
+const EXAM_TITLE="SIFL JAMB CBT MOCK TEST";
+const DURATION_SECONDS=2*60*60; // Change the test duration here.
+const STORAGE_KEY="sifl_jamb_mock_v1";
+let current=0, answers={}, flags={}, visited={}, remaining=DURATION_SECONDS, submitted=false, blurOn=false;
+let timerHandle=null;
+const LOGO="data:image/png;base64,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";
+const $=id=>document.getElementById(id);
+function loadSaved(showMessage=true){
+ try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(!d)return false;
+ answers=d.answers||{};flags=d.flags||{};visited=d.visited||{};current=Math.min(Math.max(0,d.current||0),QUESTIONS.length-1);
+ remaining=Number.isFinite(d.remaining)?d.remaining:DURATION_SECONDS;submitted=!!d.submitted;
+ if(showMessage)flashSave("Saved attempt restored");return true;
+ }catch(e){return false}
+}
+function saveNow(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({answers,flags,visited,current,remaining,submitted,savedAt:new Date().toISOString()}));flashSave("Saved locally • "+new Date().toLocaleTimeString());}
+ catch(e){flashSave("Autosave unavailable in this browser",true)}
+}
+function flashSave(s,bad=false){$("saveState").textContent="● "+s;$("saveState").style.color=bad?"#ffc5c5":"#b8f6d8"}
+function fmt(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,"0")).join(":")}
+function updateStats(){
+ const n=QUESTIONS.length,a=Object.keys(answers).filter(k=>answers[k]!==undefined&&answers[k]!==null).length,f=Object.keys(flags).filter(k=>flags[k]).length;
+ $("answeredStat").textContent=a;$("unansweredStat").textContent=n-a;$("flaggedStat").textContent=f;$("remainingStat").textContent=n-a;
+ $("questionCount").textContent=n+" QUESTIONS";$("progressBar").style.width=(a/n*100)+"%";
+}
+function renderNav(){
+ const g=$("navGrid");g.innerHTML="";
+ QUESTIONS.forEach((q,i)=>{const b=document.createElement("button");b.className="nav-q"+(i===current?" current":"")+(answers[i]!==undefined&&answers[i]!==null?" answered":"")+(flags[i]?" flagged":"");b.textContent=i+1;b.title="Question "+(i+1)+(flags[i]?" • Flagged":"");b.addEventListener("click",()=>go(i));g.appendChild(b)});
+}
+function render(){
+ const q=QUESTIONS[current];visited[current]=true;
+ $("examTitle").textContent=EXAM_TITLE;$("subjectTag").textContent=q.subject||"GENERAL";$("sectionTag").textContent=q.section||"SECTION";$("qNum").textContent=`QUESTION ${current+1} OF ${QUESTIONS.length}`;$("questionText").textContent=q.question||"Question text not added.";
+ const op=$("options");op.innerHTML="";
+ (q.options||["Option A","Option B","Option C","Option D"]).forEach((v,j)=>{const b=document.createElement("button");b.className="option"+(answers[current]===j?" selected":"");b.innerHTML=`<span class="letter">${"ABCD"[j]||j+1}</span><span></span>`;b.lastElementChild.textContent=v;b.addEventListener("click",()=>{if(submitted)return;answers[current]=j;render();saveNow()});op.appendChild(b)});
+ $("prevBtn").disabled=current===0;$("prevBtn").style.opacity=current===0?".45":"1";$("nextBtn").textContent=current===QUESTIONS.length-1?"Review & submit →":"Next →";$("flagBtn").textContent=flags[current]?"⚑ Unflag question":"⚑ Flag question";
+ $("flagBtn").classList.toggle("btn-primary",!!flags[current]);$("flagBtn").classList.toggle("btn-light",!flags[current]);
+ if(submitted){$("questionText").textContent=(q.question||"")+"\n\nCorrect answer: "+(q.answer===null||q.answer===undefined?"Not set":"ABCD"[q.answer])+(q.explanation?"\nExplanation: "+q.explanation:"")}
+ document.querySelectorAll(".option").forEach((b,j)=>{if(submitted&&q.answer===j)b.style.borderColor="var(--green)"});
+ renderNav();updateStats();
+}
+function go(i){current=Math.max(0,Math.min(QUESTIONS.length-1,i));render();saveNow();window.scrollTo({top:0,behavior:"smooth"})}
+function startTimer(){if(timerHandle)clearInterval(timerHandle);$("timer").textContent=fmt(remaining);timerHandle=setInterval(()=>{if(submitted){clearInterval(timerHandle);return}remaining--; $("timer").textContent=fmt(remaining);if(remaining<=0){remaining=0;clearInterval(timerHandle);showSubmit(true)}},1000)}
+function showSubmit(auto=false){const n=QUESTIONS.length,a=Object.keys(answers).filter(k=>answers[k]!==null&&answers[k]!==undefined).length; $("submitHeading").textContent=auto?"Time is up!":"Submit your mock test?";$("submitBody").innerHTML=`<p>You have answered <b>${a} of ${n}</b> questions.</p><p><b>${n-a}</b> question(s) are unanswered and <b>${Object.values(flags).filter(Boolean).length}</b> are flagged.</p><p class="small-note">${auto?"Your attempt is ready to be submitted.":"You can return to the test or submit now."}</p>`;$("keepWorking").classList.toggle("hidden",auto);$("submitModal").classList.add("open");$("confirmSubmit").textContent="Confirm submission"}
+function submitTest(){submitted=true;$("submitModal").classList.remove("open");if(timerHandle)clearInterval(timerHandle);saveNow();render();showResult(); }
+function showResult(){
+ let marked=0,correct=0;QUESTIONS.forEach((q,i)=>{if(answers[i]!==undefined&&answers[i]!==null&&q.answer!==null&&q.answer!==undefined){marked++;if(answers[i]===q.answer)correct++}});
+ const score=marked?Math.round(correct/marked*100):0;
+ $("submitHeading").textContent="Mock test submitted";
+ $("submitBody").innerHTML=`<div class="result-box"><div class="subtle">PRACTICE RESULT</div><div class="result-score">${correct} / ${marked}</div><p>Correct answers among questions with an answer key. Score: ${marked?score:0}%</p><p>${QUESTIONS.length-marked} question(s) unanswered or not keyed.</p><p class="small-note">Use “Print questions & answers” to print your selected responses and the answer key where supplied.</p></div>`;
+ $("keepWorking").classList.add("hidden");$("confirmSubmit").textContent="Close";$("submitModal").classList.add("open");
+}
+$("prevBtn").addEventListener("click",()=>go(current-1));$("nextBtn").addEventListener("click",()=>current===QUESTIONS.length-1?showSubmit():go(current+1));
+$("flagBtn").addEventListener("click",()=>{flags[current]=!flags[current];render();saveNow()});
+$("clearBtn").addEventListener("click",()=>{delete answers[current];render();saveNow()});
+$("toggleNav").addEventListener("click",()=>{const c=$("navigatorContent");c.classList.toggle("hidden");$("toggleNav").textContent=c.classList.contains("hidden")?"Show":"Hide"});
+$("blurToggle").addEventListener("click",()=>{blurOn=!blurOn;$("questionArea").style.filter=blurOn?"blur(8px)":"none";$("questionArea").style.userSelect=blurOn?"none":"auto";$("blurToggle").textContent=blurOn?"◉ Show question area":"◉ Hide question area"});
+$("calcOpen").addEventListener("click",()=>$("calcModal").classList.add("open"));$("calcClose").addEventListener("click",()=>$("calcModal").classList.remove("open"));
+let calcExpr="";function calcUpdate(v){$("calcDisplay").value=v}
+$("calcKeys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(v==="C"){calcExpr="";calcUpdate("0");return}if(v==="="){try{if(!/^[0-9+\-*/().\s]+$/.test(calcExpr))throw 0;const r=Function('"use strict";return ('+calcExpr+')')();calcExpr=String(r);calcUpdate(calcExpr)}catch(err){calcUpdate("Error");calcExpr=""}return}calcExpr+=({"×":"*","÷":"/"}[v]||v);calcUpdate(calcExpr)});
+$("printBtn").addEventListener("click",()=>{
+ const old=$("questionArea").innerHTML;
+ let html='<div class="print-only"><h1>SIFL JAMB CBT MOCK TEST</h1><p>Candidate response sheet and answer key</p>';
+ QUESTIONS.forEach((q,i)=>{html+=`<div class="print-question"><b>${i+1}. ${escapeHtml(q.question||"")}</b><ol type="A">`;(q.options||[]).forEach((o,j)=>{html+=`<li>${answers[i]===j?"[SELECTED] ":""}${escapeHtml(o)}</li>`});html+=`</ol><p><b>Your answer:</b> ${answers[i]===undefined?"Not answered":"ABCD"[answers[i]]} &nbsp; <b>Correct answer:</b> ${q.answer===null||q.answer===undefined?"Not set":"ABCD"[q.answer]}</p>${q.explanation?`<p><b>Explanation:</b> ${escapeHtml(q.explanation)}</p>`:""}</div>`});html+="</div>";
+ const printWin=window.open("","_blank");if(!printWin){alert("Your browser blocked the print window. Allow pop-ups and try again.");return}
+ printWin.document.write('<!doctype html><html><head><title>SIFL Mock Test Print</title><style>body{font:12px Arial;margin:25px;color:#111}h1{color:#071b3b}li{margin:4px 0}.print-question{page-break-inside:avoid;margin:18px 0;border-bottom:1px solid #ddd;padding-bottom:10px}</style></head><body>'+html+'</body></html>');printWin.document.close();printWin.focus();setTimeout(()=>printWin.print(),400);
+});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("exportBtn").addEventListener("click",()=>{const data={title:EXAM_TITLE,exportedAt:new Date().toISOString(),answers:Object.fromEntries(Object.entries(answers).map(([k,v])=>[Number(k)+1,"ABCD"[v]])),flagged:Object.keys(flags).filter(k=>flags[k]).map(k=>Number(k)+1),questions:QUESTIONS.length,submitted};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SIFL-mock-responses.json";a.click();URL.revokeObjectURL(a.href)});
+$("resumeBtn").addEventListener("click",()=>{if(loadSaved()){render();startTimer()}else alert("No saved attempt was found in this browser.")});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Start a fresh attempt? This clears the locally saved responses for this template.")){answers={};flags={};visited={};current=0;remaining=DURATION_SECONDS;submitted=false;localStorage.removeItem(STORAGE_KEY);render();startTimer();saveNow()}});
+$("submitTop").addEventListener("click",()=>showSubmit());$("keepWorking").addEventListener("click",()=>$("submitModal").classList.remove("open"));$("submitClose").addEventListener("click",()=>$("submitModal").classList.remove("open"));$("confirmSubmit").addEventListener("click",()=>submitted?$("submitModal").classList.remove("open"):submitTest());
+$("submitModal").addEventListener("click",e=>{if(e.target===$("submitModal"))$("submitModal").classList.remove("open")});
+loadSaved(false);render();startTimer();setInterval(()=>{if(!submitted)saveNow()},3000);
+</script>
+</body>
+</html>

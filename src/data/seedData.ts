@@ -37,18 +37,10 @@ export const DEPARTMENTS_CONFIG: Array<{
   summary: string;
 }> = [
   {
-    id: 'Science',
-    name: 'Science & Engineering',
-    code: 'SCI',
-    subjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics'],
-    leadExecutive: 'Jubreel Hussein (Senator) & Odufuwa Qudus (Oladips)',
-    summary: 'Core STEM preparation for Medicine, Engineering, Pharmacy, and Physical Sciences.',
-  },
-  {
     id: 'Art',
     name: 'Arts & Humanities',
     code: 'ART',
-    subjects: ['Government', 'Literature in English', 'CRS', 'Economics'],
+    subjects: ['Use of English', 'Government', 'Literature in English', 'CRS', 'IRS', 'Economics', 'Biology', 'Marketing'],
     leadExecutive: 'Babajide Kingsley (Emkay)',
     summary: 'Focused coaching for Law, Mass Communication, International Relations, and Arts.',
   },
@@ -56,17 +48,25 @@ export const DEPARTMENTS_CONFIG: Array<{
     id: 'Commercial',
     name: 'Commercial & Management',
     code: 'COM',
-    subjects: ['Commerce', 'Financial Accounting', 'Economics', 'Mathematics'],
+    subjects: ['Use of English', 'Government', 'Commerce', 'Accounting', 'Marketing', 'Biology'],
     leadExecutive: 'Jubreel Hassan (Senator)',
-    summary: 'Structured mastery for Accounting, Banking & Finance, Business Admin, and Economics.',
+    summary: 'Structured mastery for Accounting, Banking & Finance, Business Admin, and Commerce.',
+  },
+  {
+    id: 'Science',
+    name: 'Science & Engineering',
+    code: 'SCI',
+    subjects: ['Use of English', 'Physics', 'Mathematics', 'Biology', 'Chemistry', 'Geography'],
+    leadExecutive: 'Jubreel Hussein (Senator) & Odufuwa Qudus (Oladips)',
+    summary: 'Core STEM preparation for Medicine, Engineering, Pharmacy, and Physical Sciences.',
   },
   {
     id: 'General',
-    name: 'General Class (Use of English)',
+    name: 'General Class (Universal)',
     code: 'GEN',
-    subjects: ['Use of English'],
+    subjects: ['Use of English', 'General Knowledge', 'Nigerian History'],
     leadExecutive: 'SIFL Senate Academic Board',
-    summary: 'Compulsory JAMB Use of English mastery class covering Lexis, Structure, Concord, Oral English, and Comprehension.',
+    summary: 'Universal class for every SIFL scholar covering Use of English, General Knowledge, and Nigerian History.',
   },
 ];
 
@@ -409,36 +409,145 @@ export const SEED_VIRTUAL_CLASSES: VirtualClass[] = [
 
 export const SEED_MATERIALS: MaterialItem[] = [
   {
+    id: 'mat-lekki-01',
+    title: 'JAMB Use of English Text: The Lekki Headmaster — Themes, Plot & CBT Questions',
+    department: 'General',
+    subject: 'Use of English',
+    fileUrl: 'https://ibass.jamb.gov.ng/',
+    description:
+      'Chapter-by-chapter plot breakdown, character index, and likely UTME questions on Kabir Alabi Garba’s prescribed novel.',
+  },
+  {
     id: 'mat-eng-01',
     title: 'JAMB Use of English: Concord, Oral Vowels & Comprehension Compendium',
     department: 'General',
     subject: 'Use of English',
-    fileUrl: 'https://jamb.gov.ng',
+    fileUrl: 'https://openlibrary.org/subjects/english_language',
     description: '45-page annotated revision booklet covering stress patterns, idioms, and Lexis.',
+  },
+  {
+    id: 'mat-jamb-policy',
+    title: 'JAMB 2027 Policy Directives, IBASS Brochure & CAPS Screening Compliance',
+    department: 'General',
+    subject: 'General Knowledge',
+    fileUrl: 'https://www.jamb.gov.ng/',
+    description:
+      'Official guide covering NIN profile codes, O’Level upload windows, subject combination rules, and CAPS admission clearance.',
   },
   {
     id: 'mat-phy-01',
     title: 'Physics Formula & Dimensional Analysis Quick Sheet',
     department: 'Science',
     subject: 'Physics',
-    fileUrl: 'https://jamb.gov.ng',
+    fileUrl: 'https://openstax.org/subjects/science',
     description: 'High-yield mechanics, waves, optics, and electricity equations for CBT speed.',
+  },
+  {
+    id: 'mat-chem-bio',
+    title: 'OpenStax Chemistry & Biology Core Diagrams & Equilibrium Revision',
+    department: 'Science',
+    subject: 'Chemistry',
+    fileUrl: 'https://openstax.org/subjects/science',
+    description: 'Free peer-reviewed textbooks and practice sets for Organic Chemistry, Bonding, Genetics, and Ecology.',
   },
   {
     id: 'mat-com-01',
     title: 'Final Accounts, Depreciation & Partnership Adjustment Workbook',
     department: 'Commercial',
-    subject: 'Financial Accounting',
-    fileUrl: 'https://jamb.gov.ng',
-    description: 'Worked trial balance and income statement problems tailored to UTME.',
+    subject: 'Accounting',
+    fileUrl: 'https://openstax.org/subjects/business',
+    description: 'Worked trial balance and income statement problems tailored to UTME Accounting & Commerce.',
   },
   {
     id: 'mat-art-01',
     title: 'Nigerian Pre-Colonial & Republican Constitutional History Notes',
     department: 'Art',
     subject: 'Government',
-    fileUrl: 'https://jamb.gov.ng',
+    fileUrl: 'https://openlibrary.org/subjects/history',
     description: 'Structured timeline from 1914 amalgamation to 1999 Constitution.',
+  },
+  {
+    id: 'mat-lit-01',
+    title: 'JAMB & WAEC Harmonized Literature Texts (Drama, Prose & Poetry)',
+    department: 'Art',
+    subject: 'Literature in English',
+    fileUrl: 'https://www.gutenberg.org/',
+    description: 'Free classic public-domain drama, prose, and poetry reference editions with literary devices.',
+  },
+];
+
+export const PUBLIC_MEDIA_LIBRARIES = [
+  {
+    id: 'pm-openlibrary',
+    name: 'Open Library (Internet Archive)',
+    type: 'Free E-Books & Textbooks',
+    description:
+      'Over 2 million free borrowable and downloadable textbooks, Literature novels, Science references, and Nigerian academic guides.',
+    url: 'https://openlibrary.org/subjects/textbooks',
+    highlight: 'Best for Free E-Books',
+  },
+  {
+    id: 'pm-openstax',
+    name: 'OpenStax Academic Textbooks',
+    type: 'Free Peer-Reviewed PDFs',
+    description:
+      'Download complete, peer-reviewed Physics, Chemistry, Biology, Mathematics, Economics, and Accounting PDF textbooks at zero cost.',
+    url: 'https://openstax.org/subjects',
+    highlight: 'Science & Commercial PDFs',
+  },
+  {
+    id: 'pm-gutenberg',
+    name: 'Project Gutenberg Free Library',
+    type: 'Literature & Humanities EPUB/PDF',
+    description:
+      '70,000+ free full-text classic novels, plays, poetry anthologies, and historical texts readable in browser or on mobile.',
+    url: 'https://www.gutenberg.org/',
+    highlight: 'Literature Classics',
+  },
+  {
+    id: 'pm-khan',
+    name: 'Khan Academy Open Media',
+    type: 'Video Lectures & Practice',
+    description:
+      'Free step-by-step video lessons and interactive exercises in Calculus, Physics, Organic Chemistry, Biology, and Economics.',
+    url: 'https://www.khanacademy.org/',
+    highlight: 'Video & Audio Lessons',
+  },
+  {
+    id: 'pm-libretexts',
+    name: 'LibreTexts Open Commons',
+    type: 'Open Textbooks & Worksheets',
+    description:
+      'Modular open educational library covering Biology, Chemistry, Physics, Social Sciences, and Humanities revision sheets.',
+    url: 'https://libretexts.org/',
+    highlight: 'Open Study Commons',
+  },
+  {
+    id: 'pm-wikibooks',
+    name: 'Wikibooks & Wikimedia Public Media',
+    type: 'Open Knowledge & Diagrams',
+    description:
+      'Free crowd-reviewed study guides, labeled biological diagrams, historical archives, and open textbook modules.',
+    url: 'https://en.wikibooks.org/',
+    highlight: 'Public Media Archive',
+  },
+  {
+    id: 'pm-jamb-ibass',
+    name: 'JAMB IBASS Official Syllabus & Brochure',
+    type: 'Official JAMB Policy & Texts',
+    description:
+      'Verify official 2027 UTME syllabuses, new JAMB policy rules, prescribed reading texts, and UNILAG/LASU/OOU/YABATECH combinations.',
+    url: 'https://ibass.jamb.gov.ng/',
+    highlight: 'Official Policy Source',
+  },
+  {
+    id: 'pm-waec-elearn',
+    name: 'WAEC E-Learning & Past Paper Insights',
+    type: 'Chief Examiners Reports',
+    description:
+      'Official WAEC candidate performance analyses, marking scheme pitfalls, and O’Level syllabus outlines.',
+    url: 'https://waeconline.org.ng/e-learning/',
+    highlight: 'O’Level Mastery',
   },
 ];
 
@@ -846,10 +955,10 @@ export const SEED_QUESTIONS: QuestionItem[] = [
     explanation: 'A general partnership consists of 2 to 20 partners (except banking/professional exemptions).',
   },
 
-  // Financial Accounting (Commercial)
+  // Accounting (Commercial)
   {
     id: 'q-acc-1',
-    subject: 'Financial Accounting',
+    subject: 'Accounting',
     department: 'Commercial',
     examType: 'JAMB',
     year: 2024,
@@ -860,7 +969,7 @@ export const SEED_QUESTIONS: QuestionItem[] = [
   },
   {
     id: 'q-acc-2',
-    subject: 'Financial Accounting',
+    subject: 'Accounting',
     department: 'Commercial',
     examType: 'JAMB',
     year: 2023,

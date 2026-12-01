@@ -25,14 +25,17 @@ import {
   MonitorPlay,
   Phone,
   ShieldAlert,
+  Sparkles,
   Star,
   Target,
   Unlock,
   Users,
   Video,
+  X,
 } from 'lucide-react';
 import { NotificationBell } from '../components/NotificationBell';
 import { useAuth } from '../context/AuthContext';
+import { DEPT_SUBJECTS_LOOKUP } from '../data/questionBank';
 import { db, handleFirestoreError, OperationType, PRIMARY_CALL_PHONE, PRIMARY_WHATSAPP_PHONE } from '../lib/firebase';
 import {
   getLocalPracticeHistory,
@@ -44,11 +47,14 @@ import {
 import { useRouter } from '../lib/router';
 import {
   claimUniquePhoneNumber,
+  extractPrimaryDepartments,
   fetchQuestionsByDept,
   normalizePhoneDigits,
   normalizePhoneDigitsSafe,
+  resolveStudentDepartments,
+  respondToAccessCode,
 } from '../lib/siflService';
-import type { CertificateRecord, MockAttempt } from '../types/sifl';
+import type { CertificateRecord, MockAttempt, PrimaryDepartmentName } from '../types/sifl';
 
 const JAMB_YEARS = Array.from({ length: 13 }, (_, i) => 2019 + i); // 2019..2031
 
@@ -80,6 +86,16 @@ export const StudentDashboard: React.FC = () => {
   const [savingPhone, setSavingPhone] = useState(false);
   const [phoneError, setPhoneError] = useState('');
 
+  // Department conflict, What's New, Access Code Accept/Reject & JAMB Subject Combination state
+  const [conflictChoice, setConflictChoice] = useState<PrimaryDepartmentName>('Science');
+  const [savingConflict, setSavingConflict] = useState(false);
+  const [dismissingWhatsNew, setDismissingWhatsNew] = useState(false);
+  const [respondingCodeId, setRespondingCodeId] = useState('');
+  const [comboElectives, setComboElectives] = useState<string[]>([]);
+  const [savingCombo, setSavingCombo] = useState(false);
+  const [comboError, setComboError] = useState('');
+  const [comboSavedMsg, setComboSavedMsg] = useState('');
+
   useEffect(() => {
     if (!profile) return;
     setSelectedYear(profile.jambYear || activeJambYear);
@@ -87,12 +103,23 @@ export const StudentDashboard: React.FC = () => {
     setRegNumberInput(profile.regNumber || '');
     if (profile.expectedJambScore) setScore1Input(String(profile.expectedJambScore));
     if (profile.realJambScore !== undefined) setScore2Input(String(profile.realJambScore));
+    const primaries = extractPrimaryDepartments(profile.departments);
+    if (primaries.length > 0) {
+      setConflictChoice(primaries[0]);
+    }
+    if (Array.isArray(profile.jambSubjects) && profile.jambSubjects.length > 0) {
+      setComboElectives(profile.jambSubjects.filter((s) => s !== 'Use of English'));
+    } else {
+      setComboElectives([]);
+    }
   }, [
     profile?.jambYear,
     profile?.profileCode,
     profile?.regNumber,
     profile?.expectedJambScore,
     profile?.realJambScore,
+    profile?.departments,
+    profile?.jambSubjects,
   ]);
 
   useEffect(() => {
@@ -316,8 +343,226 @@ export const StudentDashboard: React.FC = () => {
   const isExamPassed = selectedYear < activeJambYear;
   const isExamUpcoming = selectedYear > activeJambYear;
 
+  const primaryDepts = extractPrimaryDepartments(profile.departments);
+  const hasDeptConflict = profile.role !== 'primary_admin' && primaryDepts.length > 1;
+  const activePrimaryDept: PrimaryDepartmentName = primaryDepts[0] || 'Science';
+  const electivePool = (DEPT_SUBJECTS_LOOKUP[activePrimaryDept] || []).filter(
+    (s) => s !== 'Use of English'
+  );
+  const showWhatsNewModal =
+    !hasDeptConflict && profile.role === 'student' && !profile.seenWhatsNewV2;
+
+  const pendingAccessCode =
+    !hasDeptConflict && !showWhatsNewModal
+      ? accessCodes.find((ac) => ac.studentStatus === 'pending')
+      : undefined;
+
+  const primaryAccessCode = accessCodes[0];
+
+  const handleResolveDeptConflict = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingConflict(true);
+    try {
+      await resolveStudentDepartments(profile.uid, conflictChoice);
+      await refreshProfile();
+    } finally {
+      setSavingConflict(false);
+    }
+  };
+
+  const handleDismissWhatsNew = async () => {
+    setDismissingWhatsNew(true);
+    try {
+      await updateDoc(doc(db, 'users', profile.uid), {
+        seenWhatsNewV2: true,
+        updatedAt: serverTimestamp(),
+      });
+      await refreshProfile();
+    } catch {
+      // ignore offline
+    } finally {
+      setDismissingWhatsNew(false);
+    }
+  };
+
+  const handleAccessCodeDecision = async (status: 'accepted' | 'rejected') => {
+    if (!pendingAccessCode) return;
+    setRespondingCodeId(pendingAccessCode.code);
+    try {
+      await respondToAccessCode({
+        codeId: pendingAccessCode.code,
+        status,
+        studentName: profile.name,
+        studentEmail: profile.email,
+        department: pendingAccessCode.department,
+      });
+    } finally {
+      setRespondingCodeId('');
+    }
+  };
+
+  const toggleComboElective = (subj: string) => {
+    if (profile.subjectComboLocked) return;
+    setComboError('');
+    setComboSavedMsg('');
+    setComboElectives((prev) => {
+      if (prev.includes(subj)) return prev.filter((item) => item !== subj);
+      if (prev.length >= 3) {
+        setComboError('Select strictly 3 elective subjects alongside Use of English.');
+        return prev;
+      }
+      return [...prev, subj];
+    });
+  };
+
+  const handleLockJambCombo = async () => {
+    setComboError('');
+    setComboSavedMsg('');
+    if (comboElectives.length !== 3) {
+      setComboError('Please pick exactly 3 elective subjects alongside Use of English.');
+      return;
+    }
+    setSavingCombo(true);
+    try {
+      await updateDoc(doc(db, 'users', profile.uid), {
+        jambSubjects: ['Use of English', ...comboElectives],
+        subjectComboLocked: true,
+        updatedAt: serverTimestamp(),
+      });
+      await refreshProfile();
+      setComboSavedMsg('JAMB subject combination locked. Contact SIFL Admin if you ever need a reset.');
+    } catch (err) {
+      setComboError(err instanceof Error ? err.message : 'Unable to lock subject combination.');
+    } finally {
+      setSavingCombo(false);
+    }
+  };
+
   return (
     <div className="sifl-hero-glow min-h-screen py-8 text-white">
+      {/* Blocking 2-Department Conflict Resolution Modal */}
+      {hasDeptConflict && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleResolveDeptConflict}
+            className="w-full max-w-md rounded-2xl border-2 border-[#F59E0B] bg-[#16181F] p-6 shadow-2xl space-y-4"
+          >
+            <h2 className="font-display text-xl font-bold text-white">
+              Select 1 Primary Department to Continue
+            </h2>
+            <p className="text-xs leading-relaxed text-zinc-300">
+              Your account is currently enrolled in multiple departments ({primaryDepts.join(', ')}). SIFL policy now requires strictly <strong>one primary department</strong> plus the universal <strong>General</strong> class. Choose the department you want to keep below (all others will be forfeited).
+            </p>
+            <div className="grid grid-cols-1 gap-2">
+              {primaryDepts.map((dept) => (
+                <button
+                  key={dept}
+                  type="button"
+                  onClick={() => setConflictChoice(dept)}
+                  className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold cursor-pointer ${
+                    conflictChoice === dept
+                      ? 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
+                      : 'border-white/10 bg-[#0E0F13] text-zinc-300'
+                  }`}
+                >
+                  <span>{dept} + General</span>
+                  {conflictChoice === dept && <Check className="h-4 w-4" />}
+                </button>
+              ))}
+            </div>
+            <button
+              type="submit"
+              disabled={savingConflict}
+              className="w-full rounded-xl bg-[#F59E0B] py-3 text-sm font-bold text-[#0E0F13] hover:bg-[#FFB020] disabled:opacity-50 cursor-pointer"
+            >
+              {savingConflict ? 'Updating Department...' : `Keep ${conflictChoice} & Forfeit Others`}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* One-Time What's New Modal for Existing Scholars */}
+      {showWhatsNewModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl border border-[#F59E0B]/50 bg-[#16181F] p-6 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2 text-[#F59E0B]">
+                <Sparkles className="h-5 w-5" />
+                <h2 className="font-display text-xl font-bold text-white">What&rsquo;s New on SIFL Portal</h2>
+              </div>
+              <button
+                type="button"
+                onClick={handleDismissWhatsNew}
+                className="rounded-lg p-1 text-zinc-400 hover:text-white cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ul className="space-y-2.5 text-xs leading-relaxed text-zinc-300 list-disc pl-5">
+              <li>
+                <strong className="text-white">Single Primary Department + General Class:</strong> Everyone belongs automatically to the General class alongside 1 primary department (Art, Commercial, or Science).
+              </li>
+              <li>
+                <strong className="text-white">One-Time Locked JAMB Subject Combination:</strong> Pick Use of English + 3 subjects once right on your dashboard before sitting Mock CBT.
+              </li>
+              <li>
+                <strong className="text-white">Direct Access Code Workflow:</strong> Your Access Code is prominently displayed at the top of your portal with Accept/Reject confirmation and Admin approval status.
+              </li>
+              <li>
+                <strong className="text-white">Expanded 2,200+ Non-Repeating Question Bank &amp; Live News:</strong> Real-time Nigerian education news links and fresh questions across all 25 sequential mocks.
+              </li>
+            </ul>
+            <button
+              type="button"
+              disabled={dismissingWhatsNew}
+              onClick={handleDismissWhatsNew}
+              className="w-full rounded-xl bg-[#F59E0B] py-2.5 text-sm font-bold text-[#0E0F13] hover:bg-[#FFB020] cursor-pointer"
+            >
+              {dismissingWhatsNew ? 'Saving...' : 'Got It — Continue to Dashboard'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Access Code Accept / Reject Modal */}
+      {pendingAccessCode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border-2 border-[#F59E0B] bg-[#16181F] p-6 shadow-2xl space-y-4 text-center">
+            <KeyRound className="mx-auto h-8 w-8 text-[#F59E0B]" />
+            <h2 className="font-display text-xl font-bold text-white">
+              Your Department Access Code Is Ready
+            </h2>
+            <p className="text-xs text-zinc-400">
+              Assigned for <strong className="text-white">{pendingAccessCode.department}</strong> Department. Accept this code so SIFL Administration can approve it for JAMB CBT Mock access.
+            </p>
+            <div className="rounded-xl border border-[#F59E0B]/40 bg-[#0E0F13] py-4 px-3">
+              <p className="font-mono-tabular text-2xl font-extrabold tracking-wider text-[#F59E0B]">
+                {pendingAccessCode.code}
+              </p>
+            </div>
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                disabled={respondingCodeId === pendingAccessCode.code}
+                onClick={() => handleAccessCodeDecision('rejected')}
+                className="flex-1 rounded-xl border border-red-500/40 bg-red-950/30 py-2.5 text-xs font-bold text-red-300 hover:bg-red-950/50 cursor-pointer"
+              >
+                Reject Code
+              </button>
+              <button
+                type="button"
+                disabled={respondingCodeId === pendingAccessCode.code}
+                onClick={() => handleAccessCodeDecision('accepted')}
+                className="flex-1 rounded-xl bg-[#F59E0B] py-2.5 text-xs font-bold text-[#0E0F13] hover:bg-[#FFB020] cursor-pointer"
+              >
+                {respondingCodeId === pendingAccessCode.code ? 'Saving...' : 'Accept Code'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Top Bar */}
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center">
@@ -438,8 +683,133 @@ export const StudentDashboard: React.FC = () => {
               </div>
             )}
 
+            {/* Bold Prominent Access Code Banner */}
+            <div className="rounded-2xl border-2 border-[#F59E0B]/60 bg-[#1B170D] p-5 sm:p-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#F59E0B]">
+                  Your Official Mock Access Code ({activePrimaryDept} + General)
+                </p>
+                {primaryAccessCode ? (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                    <span className="font-mono-tabular text-2xl sm:text-3xl font-extrabold tracking-wide text-white">
+                      {primaryAccessCode.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyText(primaryAccessCode.code)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#0E0F13] px-2.5 py-1 text-xs font-semibold text-zinc-200 hover:border-[#F59E0B] cursor-pointer"
+                    >
+                      {copiedKey === primaryAccessCode.code ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" /> Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-1 text-sm font-semibold text-zinc-300">
+                    Code generation pending — contact Admin or refresh shortly.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {primaryAccessCode ? (
+                  primaryAccessCode.active && primaryAccessCode.adminApproved !== false ? (
+                    <span className="rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                      Admin Approved · Active for CBT
+                    </span>
+                  ) : primaryAccessCode.studentStatus === 'rejected' ? (
+                    <span className="rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-1.5 text-xs font-bold text-red-300">
+                      Rejected — Awaiting Admin Resend
+                    </span>
+                  ) : primaryAccessCode.studentStatus === 'accepted' ? (
+                    <span className="rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-1.5 text-xs font-bold text-[#F59E0B]">
+                      Accepted · Awaiting Admin Approval
+                    </span>
+                  ) : (
+                    <span className="rounded-lg border border-[#F59E0B]/50 bg-[#0E0F13] px-3 py-1.5 text-xs font-bold text-[#F59E0B]">
+                      Pending Your Confirmation
+                    </span>
+                  )
+                ) : null}
+              </div>
+            </div>
+
+            {/* One-Time Locked JAMB Subject Combination Picker */}
+            <div className="rounded-2xl border border-white/10 bg-[#16181F] p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+                    {profile.subjectComboLocked ? (
+                      <Lock className="h-4 w-4 text-[#F59E0B]" />
+                    ) : (
+                      <Unlock className="h-4 w-4 text-emerald-400" />
+                    )}
+                    JAMB Subject Combination ({activePrimaryDept} Department)
+                  </h2>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    {profile.subjectComboLocked
+                      ? 'Locked for Mock CBT. Only SIFL Administration can reset your subject combination.'
+                      : 'Choose strictly 3 elective subjects alongside Use of English once. Once locked, you cannot change them without Admin reset.'}
+                  </p>
+                </div>
+                <span className="font-mono-tabular text-xs font-semibold text-[#F59E0B] shrink-0">
+                  {profile.subjectComboLocked
+                    ? `${(profile.jambSubjects || []).length} / 4 Locked`
+                    : `${comboElectives.length} / 3 Electives Selected`}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-lg border border-dashed border-[#F59E0B]/70 bg-[#F59E0B]/15 px-3.5 py-2 text-xs font-bold text-[#F59E0B]">
+                  Use of English (Compulsory)
+                </span>
+                {electivePool.map((subj) => {
+                  const isSelected = profile.subjectComboLocked
+                    ? (profile.jambSubjects || []).includes(subj)
+                    : comboElectives.includes(subj);
+                  return (
+                    <button
+                      key={subj}
+                      type="button"
+                      disabled={Boolean(profile.subjectComboLocked)}
+                      onClick={() => toggleComboElective(subj)}
+                      className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                        profile.subjectComboLocked ? 'cursor-default' : 'cursor-pointer'
+                      } ${
+                        isSelected
+                          ? 'border-[#F59E0B] bg-[#F59E0B] text-[#0E0F13]'
+                          : 'border-white/10 bg-[#0E0F13] text-zinc-400 hover:border-white/25'
+                      }`}
+                    >
+                      {subj}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {comboError && <p className="text-xs text-red-400">{comboError}</p>}
+              {comboSavedMsg && <p className="text-xs text-emerald-400">{comboSavedMsg}</p>}
+
+              {!profile.subjectComboLocked && (
+                <button
+                  type="button"
+                  disabled={savingCombo || comboElectives.length !== 3}
+                  onClick={handleLockJambCombo}
+                  className="rounded-lg bg-[#F59E0B] px-5 py-2.5 text-xs font-bold text-[#0E0F13] hover:bg-[#FFB020] disabled:opacity-40 cursor-pointer"
+                >
+                  {savingCombo ? 'Locking Subjects...' : 'Confirm & Lock My 4 JAMB Subjects'}
+                </button>
+              )}
+            </div>
+
             {/* Quick Actions Grid */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
               {[
                 { label: '5 Daily Practice', icon: BookOpen, to: '/practice', highlight: false },
                 {
@@ -450,8 +820,9 @@ export const StudentDashboard: React.FC = () => {
                   to: '/mock',
                   highlight: true,
                 },
+                { label: 'PUTME Portal', icon: ShieldAlert, to: '/putme', highlight: false },
                 { label: 'Virtual Classes', icon: Video, to: '/virtual-class', highlight: false },
-                { label: 'Study Library', icon: FileText, to: '/materials', highlight: false },
+                { label: 'SIFL Library', icon: FileText, to: '/library', highlight: false },
                 { label: 'Certificates', icon: Award, to: '/certificates', highlight: false },
                 { label: 'Support Desk', icon: MessageSquare, to: '/support', highlight: false },
               ].map((item) => (

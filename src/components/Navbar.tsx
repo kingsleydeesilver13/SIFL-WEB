@@ -17,11 +17,11 @@ export const Navbar: React.FC = () => {
         : '/dashboard';
 
   const navLinks = [
-    { label: 'Services', to: '#services' },
-    { label: 'News & Briefings', to: '/news-hub' },
+    { label: 'SIFL Library', to: '/library' },
+    { label: 'PUTME', to: '/putme' },
+    { label: 'News Hub', to: '/news-hub' },
     { label: 'Store & Hostels', to: '/store' },
     { label: 'JAMB CBT', to: '/mock' },
-    { label: 'Parent Check', to: '/parent-check' },
   ];
 
   return (

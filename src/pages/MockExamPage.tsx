@@ -114,6 +114,7 @@ export const MockExamPage: React.FC = () => {
   const [verifying, setVerifying] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [primaryAdminCode, setPrimaryAdminCode] = useState('');
+  const [usedAdminMasterCode, setUsedAdminMasterCode] = useState(false);
 
   const [questions, setQuestions] = useState<QuestionItem[]>([]);
   const [curIdx, setCurIdx] = useState(0);
@@ -534,8 +535,14 @@ export const MockExamPage: React.FC = () => {
       }
 
       const lockedDept = res.resolvedDepartment;
+      const isMaster = Boolean(res.isAdminMasterCode);
+      setUsedAdminMasterCode(isMaster);
       setDepartment(lockedDept);
-      setSelectedElectives(getDefaultElectives(lockedDept));
+      if (!isMaster && profile.subjectComboLocked && Array.isArray(profile.jambSubjects) && profile.jambSubjects.length === 4) {
+        setSelectedElectives(profile.jambSubjects.filter((s) => s !== 'Use of English'));
+      } else {
+        setSelectedElectives(getDefaultElectives(lockedDept));
+      }
       setActiveMockNumber(Math.min(25, Math.max(1, nextMockNumber)));
       setInstructionsAccepted(false);
       setStep(2);
@@ -551,7 +558,16 @@ export const MockExamPage: React.FC = () => {
     [department]
   );
 
+  const studentMustLockCombo =
+    !usedAdminMasterCode &&
+    !isPrimaryAdmin &&
+    department !== 'General' &&
+    (!profile?.subjectComboLocked || !Array.isArray(profile?.jambSubjects) || profile.jambSubjects.length !== 4);
+
   const toggleElective = (subj: string) => {
+    if (!usedAdminMasterCode && !isPrimaryAdmin && profile?.subjectComboLocked) {
+      return;
+    }
     setCodeError('');
     setSelectedElectives((prev) => {
       if (prev.includes(subj)) {
@@ -567,7 +583,11 @@ export const MockExamPage: React.FC = () => {
 
   const launchMockQuestions = async () => {
     setCodeError('');
-    if (electiveOptions.length >= 3 && selectedElectives.length !== 3) {
+    if (studentMustLockCombo) {
+      setCodeError('Please lock your 4 JAMB subjects on your Student Dashboard before starting Mock CBT.');
+      return;
+    }
+    if (department !== 'General' && electiveOptions.length >= 3 && selectedElectives.length !== 3) {
       setCodeError('Choose exactly 3 subjects alongside Use of English to begin.');
       return;
     }
@@ -589,7 +609,11 @@ export const MockExamPage: React.FC = () => {
       setActiveMockNumber(mockNumberToRun);
 
       const chosenCombo =
-        department === 'General' ? ['Use of English'] : ['Use of English', ...selectedElectives];
+        department === 'General'
+          ? ['Use of English', 'General Knowledge', 'Nigerian History']
+          : !usedAdminMasterCode && !isPrimaryAdmin && profile?.subjectComboLocked && profile.jambSubjects?.length === 4
+            ? profile.jambSubjects
+            : ['Use of English', ...selectedElectives];
       const selected = getMockQuestionsForAttempt(department, mockNumberToRun, firestorePool, chosenCombo);
 
       const targetEnd = Date.now() + EXAM_DURATION_SEC * 1000;
@@ -1104,7 +1128,17 @@ export const MockExamPage: React.FC = () => {
               {(() => {
                 const cleanTypedCode = accessCode.trim().toUpperCase();
                 const matchedOwnCode = accessCodes.find(
-                  (c) => c.code.toUpperCase() === cleanTypedCode && c.active
+                  (c) =>
+                    c.code.toUpperCase() === cleanTypedCode &&
+                    c.active &&
+                    c.adminApproved !== false &&
+                    c.studentStatus !== 'rejected'
+                );
+                const approvedCodes = accessCodes.filter(
+                  (c) => c.active && c.adminApproved !== false && c.studentStatus !== 'rejected'
+                );
+                const unapprovedCodes = accessCodes.filter(
+                  (c) => !c.active || c.adminApproved === false || c.studentStatus === 'rejected'
                 );
                 const usingAdminMasterCode =
                   isPrimaryAdmin &&
@@ -1139,10 +1173,10 @@ export const MockExamPage: React.FC = () => {
                             onChange={(e) => handleDepartmentChange(e.target.value as DepartmentName)}
                             className="mt-2 w-full rounded-xl border border-[#F59E0B] bg-[#0D0E12] px-4 py-3 text-sm text-white focus:border-[#F59E0B] focus:outline-none"
                           >
-                            <option value="Science">Science (Eng, Phy, Chem, Bio, Math)</option>
-                            <option value="Art">Art (Eng, Govt, Lit, CRS)</option>
-                            <option value="Commercial">Commercial (Eng, Econ, Comm, Acct, Math)</option>
-                            <option value="General">General Class (Use of English Only)</option>
+                            <option value="Science">Science (Eng, Phy, Math, Bio, Chem, Geo)</option>
+                            <option value="Art">Art (Eng, Govt, Lit, CRS, IRS, Econ, Bio, Mkt)</option>
+                            <option value="Commercial">Commercial (Eng, Govt, Comm, Acct, Mkt, Bio)</option>
+                            <option value="General">General Class (Eng, Gen. Knowledge, History)</option>
                           </select>
                         ) : (
                           <div className="mt-2 flex min-h-[46px] items-center justify-between rounded-xl border border-white/10 bg-[#0D0E12] px-4 py-3 text-sm">
@@ -1157,30 +1191,32 @@ export const MockExamPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {(accessCodes.length > 0 || (isPrimaryAdmin && primaryAdminCode)) && (
+                    {(approvedCodes.length > 0 || (isPrimaryAdmin && primaryAdminCode)) && (
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-medium text-zinc-400">Your codes:</span>
-                        {accessCodes
-                          .filter((c) => c.active)
-                          .map((c) => (
-                            <button
-                              key={c.code}
-                              type="button"
-                              onClick={() => {
-                                setAccessCode(c.code.toUpperCase());
-                                setDepartment(c.department);
-                                setSelectedElectives(getDefaultElectives(c.department));
-                                setCodeError('');
-                              }}
-                              className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
-                                cleanTypedCode === c.code.toUpperCase()
-                                  ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#F59E0B]'
-                                  : 'border-white/15 bg-[#0D0E12] text-zinc-300 hover:border-white/30'
-                              }`}
-                            >
-                              {c.code} · {c.department}
-                            </button>
-                          ))}
+                        <span className="text-[11px] font-medium text-zinc-400">Active codes:</span>
+                        {approvedCodes.map((c) => (
+                          <button
+                            key={c.code}
+                            type="button"
+                            onClick={() => {
+                              setAccessCode(c.code.toUpperCase());
+                              setDepartment(c.department);
+                              setSelectedElectives(
+                                profile?.subjectComboLocked && profile.jambSubjects?.length === 4
+                                  ? profile.jambSubjects.filter((s) => s !== 'Use of English')
+                                  : getDefaultElectives(c.department)
+                              );
+                              setCodeError('');
+                            }}
+                            className={`rounded-lg border px-2.5 py-1 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
+                              cleanTypedCode === c.code.toUpperCase()
+                                ? 'border-[#F59E0B] bg-[#F59E0B]/20 text-[#F59E0B]'
+                                : 'border-white/15 bg-[#0D0E12] text-zinc-300 hover:border-white/30'
+                            }`}
+                          >
+                            {c.code} · {c.department}
+                          </button>
+                        ))}
                         {isPrimaryAdmin && primaryAdminCode && (
                           <button
                             type="button"
@@ -1197,6 +1233,21 @@ export const MockExamPage: React.FC = () => {
                             {primaryAdminCode} · Primary Admin (Any Dept)
                           </button>
                         )}
+                      </div>
+                    )}
+
+                    {unapprovedCodes.length > 0 && approvedCodes.length === 0 && !isPrimaryAdmin && (
+                      <div className="rounded-xl border border-amber-500/40 bg-[#1B170E] p-3 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          Your code ({unapprovedCodes[0].code}) is {unapprovedCodes[0].studentStatus === 'pending' ? 'pending your acceptance' : unapprovedCodes[0].studentStatus === 'rejected' ? 'rejected — await Admin resend' : 'awaiting Admin approval'}.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/dashboard')}
+                          className="font-semibold text-[#F59E0B] underline cursor-pointer"
+                        >
+                          Open Student Dashboard
+                        </button>
                       </div>
                     )}
                   </>
@@ -1310,35 +1361,71 @@ export const MockExamPage: React.FC = () => {
               </p>
             </div>
 
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                {department === 'General'
-                  ? 'Compulsory Subject'
-                  : `Use of English + Choose 3 ${department} Subjects (${selectedElectives.length}/3 selected)`}
-              </p>
-              <div className="flex flex-wrap gap-2.5">
-                <span className="inline-flex items-center rounded-full border border-dashed border-[#F59E0B]/70 bg-[#F59E0B]/15 px-4 py-2 text-xs font-bold text-[#F59E0B]">
-                  Use of English (Compulsory)
-                </span>
-                {electiveOptions.map((subj) => {
-                  const chosen = selectedElectives.includes(subj);
-                  return (
-                    <button
-                      key={subj}
-                      type="button"
-                      onClick={() => toggleElective(subj)}
-                      className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                        chosen
-                          ? 'border-[#F59E0B] bg-gradient-to-r from-[#F59E0B] to-[#FFB020] text-[#0E0F13]'
-                          : 'border-white/15 bg-[#0D0E12] text-zinc-300 hover:border-white/30'
-                      }`}
-                    >
-                      {subj}
-                    </button>
-                  );
-                })}
+            {studentMustLockCombo ? (
+              <div className="rounded-xl border border-amber-500/40 bg-[#1B170E] p-5 space-y-3">
+                <p className="text-sm font-bold text-[#F59E0B]">
+                  Lock Your 4 JAMB Subjects First
+                </p>
+                <p className="text-xs leading-relaxed text-zinc-300">
+                  Every student selects strictly 3 elective subjects alongside Use of English once on their Student Dashboard. Once locked, those 4 subjects are used for your mocks until Admin resets them.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="rounded-lg bg-[#F59E0B] px-4 py-2 text-xs font-bold text-[#0E0F13] hover:bg-[#FFB020] cursor-pointer"
+                >
+                  Open Student Dashboard to Lock Subjects
+                </button>
               </div>
-            </div>
+            ) : (
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  {department === 'General'
+                    ? 'Universal General Studies Track'
+                    : !usedAdminMasterCode && !isPrimaryAdmin && profile?.subjectComboLocked
+                      ? 'Your Locked JAMB Subject Combination (Admin Reset Required to Change)'
+                      : `Use of English + Choose 3 ${department} Subjects (${selectedElectives.length}/3 selected)`}
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  <span className="inline-flex items-center rounded-full border border-dashed border-[#F59E0B]/70 bg-[#F59E0B]/15 px-4 py-2 text-xs font-bold text-[#F59E0B]">
+                    Use of English (Compulsory)
+                  </span>
+                  {department === 'General' ? (
+                    <>
+                      <span className="inline-flex items-center rounded-full border border-[#F59E0B] bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#0E0F13]">
+                        General Knowledge
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-[#F59E0B] bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#0E0F13]">
+                        Nigerian History
+                      </span>
+                    </>
+                  ) : (
+                    electiveOptions.map((subj) => {
+                      const chosen = selectedElectives.includes(subj);
+                      const isLockedView = !usedAdminMasterCode && !isPrimaryAdmin && Boolean(profile?.subjectComboLocked);
+                      if (isLockedView && !chosen) return null;
+                      return (
+                        <button
+                          key={subj}
+                          type="button"
+                          disabled={isLockedView}
+                          onClick={() => toggleElective(subj)}
+                          className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                            isLockedView ? 'cursor-default' : 'cursor-pointer'
+                          } ${
+                            chosen
+                              ? 'border-[#F59E0B] bg-gradient-to-r from-[#F59E0B] to-[#FFB020] text-[#0E0F13]'
+                              : 'border-white/15 bg-[#0D0E12] text-zinc-300 hover:border-white/30'
+                          }`}
+                        >
+                          {subj}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
 
             {codeError && (
               <div className="rounded-lg border border-red-500/30 bg-red-950/30 p-3 text-xs text-red-200">
@@ -1356,7 +1443,7 @@ export const MockExamPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                disabled={launching}
+                disabled={launching || studentMustLockCombo}
                 onClick={launchMockQuestions}
                 className="flex-1 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#FFB020] py-3.5 text-sm font-bold text-[#0E0F13] hover:brightness-105 disabled:opacity-50 cursor-pointer"
               >
