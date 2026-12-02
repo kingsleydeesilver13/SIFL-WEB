@@ -17,7 +17,7 @@ function initFirestoreClient(): Firestore {
     return initializeFirestore(
       app,
       {
-        experimentalForceLongPolling: true,
+        experimentalAutoDetectLongPolling: true,
       },
       firebaseConfig.firestoreDatabaseId
     );
@@ -65,6 +65,20 @@ export interface FirestoreErrorInfo {
   };
 }
 
+export function isTransientFirestoreOfflineError(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code || '').toLowerCase()
+      : '';
+  const msg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return (
+    code === 'unavailable' ||
+    msg.includes('client is offline') ||
+    msg.includes('could not reach cloud firestore backend') ||
+    msg.includes('network error')
+  );
+}
+
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
@@ -98,9 +112,18 @@ export async function testFirestoreConnection(): Promise<boolean> {
   try {
     await getDocFromServer(doc(db, 'config', 'global'));
     return true;
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration or network connection.');
+  } catch (firstErr) {
+    if (isTransientFirestoreOfflineError(firstErr)) {
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+      try {
+        await getDocFromServer(doc(db, 'config', 'global'));
+        return true;
+      } catch (retryErr) {
+        if (retryErr instanceof Error && retryErr.message.includes('the client is offline')) {
+          console.warn('Firestore operating offline temporarily; cached local data remains available.');
+        }
+        return false;
+      }
     }
     return false;
   }

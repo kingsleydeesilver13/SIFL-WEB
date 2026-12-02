@@ -25,7 +25,13 @@ import {
 import { NotificationBell } from '../components/NotificationBell';
 import { useAuth } from '../context/AuthContext';
 import { DEPARTMENTS_CONFIG, SEED_NEWS_BRIEFINGS, SIFL_ASSETS } from '../data/seedData';
-import { db, handleFirestoreError, OperationType, PRIMARY_ADMIN_EMAIL } from '../lib/firebase';
+import {
+  db,
+  handleFirestoreError,
+  isTransientFirestoreOfflineError,
+  OperationType,
+  PRIMARY_ADMIN_EMAIL,
+} from '../lib/firebase';
 import { useRouter } from '../lib/router';
 import {
   adminRemoveExtraDepartments,
@@ -321,7 +327,11 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
       (snap) => {
         setRawUsers(snap.docs.map((d) => ({ ...(d.data() as UserProfile), uid: d.id })));
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'users')
+      (err) => {
+        if (!isTransientFirestoreOfflineError(err)) {
+          handleFirestoreError(err, OperationType.LIST, 'users');
+        }
+      }
     );
 
     const unsubCodes = onSnapshot(
@@ -329,7 +339,11 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
       (snap) => {
         setRawAccessCodes(snap.docs.map((d) => ({ id: d.id, ...d.data() })) as AccessCodeRecord[]);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'accessCodes')
+      (err) => {
+        if (!isTransientFirestoreOfflineError(err)) {
+          handleFirestoreError(err, OperationType.LIST, 'accessCodes');
+        }
+      }
     );
 
     const unsubInvites = onSnapshot(
@@ -337,7 +351,11 @@ export const AdminDashboard: React.FC<{ initialTab?: AdminTab }> = ({ initialTab
       (snap) => {
         setStaffInvites(snap.docs.map((d) => ({ id: d.id, ...d.data() })) as StaffInviteItem[]);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'staffInvites')
+      (err) => {
+        if (!isTransientFirestoreOfflineError(err)) {
+          handleFirestoreError(err, OperationType.LIST, 'staffInvites');
+        }
+      }
     );
 
     return () => {

@@ -200,6 +200,23 @@ const CURATED_POOLS: Record<string, RawFact[]> = {
     { topic: 'Digital Marketing & Customer Service', prompt: 'Collection and systematic analysis of first-hand market surveys directly from respondents is ___ research.', options: ['secondary', 'primary', 'archival', 'census-only'], correctIndex: 1, explanation: 'Primary research gathers fresh data tailored to a specific marketing question.' },
     { topic: 'Distribution Channels & Promotion', prompt: 'Coordinating advertising, sales promotion, PR, and digital messaging to deliver one consistent brand voice is ___.', options: ['Integrated Marketing Communications (IMC)', 'Dump pricing', 'Trade embargo', 'Horizontal merger'], correctIndex: 0, explanation: 'IMC harmonizes all promotional channels around one clear message.' },
     { topic: 'Branding, Packaging & Pricing', prompt: 'Selling identical goods under a supermarket’s own store name rather than the factory brand uses a ___.', options: ['private label (store brand)', 'monopoly patent', 'franchise royalty', 'tariff stamp'], correctIndex: 0, explanation: 'Retailers commission private-label products bearing their own brand name.' },
+    { topic: 'Marketing Mix & 4Ps', prompt: 'Which marketing strategy concentrates company resources on serving one narrowly defined segment exceptionally well?', options: ['Undifferentiated mass marketing', 'Concentrated (niche) marketing', 'Anti-branding', 'Product dumping'], correctIndex: 1, explanation: 'Niche marketing focuses all effort on winning a strong share of a specific segment.' },
+    { topic: 'Consumer Behaviour & Segmentation', prompt: 'Industrial goods bought by firms to manufacture other finished products fall under ___ buyers.', options: ['final consumer', 'business-to-business (B2B)', 'impulse retail', 'hawker'], correctIndex: 1, explanation: 'B2B markets involve organizations buying raw materials and equipment for production.' },
+    { topic: 'Distribution Channels & Promotion', prompt: 'Granting only one retail dealer within a city the sole right to distribute a luxury brand is ___ distribution.', options: ['intensive', 'exclusive', 'uncontrolled', 'hawking'], correctIndex: 1, explanation: 'Exclusive distribution limits outlets to preserve prestige and tight dealer support.' },
+    { topic: 'Branding, Packaging & Pricing', prompt: 'Adding a new flavour or size under an already trusted product brand name is known as ___.', options: ['brand extension', 'brand abandonment', 'tariff escalation', 'bartering'], correctIndex: 0, explanation: 'Brand extensions leverage existing brand equity to launch related variants.' },
+    { topic: 'Digital Marketing & Customer Service', prompt: 'Which marketing metric measures the percentage of email or ad viewers who click through to a landing page?', options: ['Click-Through Rate (CTR)', 'Gross Domestic Product', 'Break-even volume', 'Working capital ratio'], correctIndex: 0, explanation: 'CTR equals clicks divided by total impressions expressed as a percentage.' },
+    { topic: 'Marketing Mix & 4Ps', prompt: 'What happens during the Decline stage of a product life cycle?', options: ['Introductory launch costs surge without sales', 'Sales fall persistently due to newer substitutes or shifting tastes', 'Competitors double factory expansion', 'Price skimming begins for the first time'], correctIndex: 1, explanation: 'Declining sales prompt firms to harvest, reposition, or phase out aging products.' },
+    { topic: 'Consumer Behaviour & Segmentation', prompt: 'In Maslow’s hierarchy, products such as smoke alarms, locks, and insurance appeal primarily to ___ needs.', options: ['self-actualization', 'safety and security', 'social belonging', 'aesthetic'], correctIndex: 1, explanation: 'Safety needs drive demand for protection, health cover, and home security.' },
+    { topic: 'Distribution Channels & Promotion', prompt: 'What document accompanies shipped goods by sea and acts as a receipt and contract of carriage?', options: ['Bill of lading', 'Cheque stub', 'Credit note', 'Warranty slip'], correctIndex: 0, explanation: 'A bill of lading evidences ownership and terms of maritime shipment.' },
+    { topic: 'Branding, Packaging & Pricing', prompt: 'Setting prices at ₦9,999 instead of ₦10,000 to influence buyer perception is called ___.', options: ['psychological (odd-even) pricing', 'cost-plus pricing', 'monopoly pricing', 'predatory dumping'], correctIndex: 0, explanation: 'Odd-even psychological pricing makes prices feel noticeably lower than rounded figures.' },
+    { topic: 'Digital Marketing & Customer Service', prompt: 'Collecting real-time customer feedback directly after a purchase helps a firm improve ___.', options: ['post-purchase satisfaction and retention', 'import tariffs', 'excise duties', 'warehouse rent'], correctIndex: 0, explanation: 'Post-sale follow-up resolves complaints early and strengthens repeat loyalty.' },
+    { topic: 'Marketing Mix & 4Ps', prompt: 'Goods purchased frequently with minimal comparison effort, such as bread or toothpaste, are ___ goods.', options: ['specialty', 'convenience', 'unsought', 'capital'], correctIndex: 1, explanation: 'Convenience goods are bought routinely with minimal shopping time.' },
+    { topic: 'Consumer Behaviour & Segmentation', prompt: 'Who within an organizational buying centre formally holds power to approve supplier contracts and budgets?', options: ['Gatekeeper', 'Decider / Approver', 'Messenger', 'Cleaner'], correctIndex: 1, explanation: 'The decider selects or authorizes the final vendor agreement.' },
+    { topic: 'Distribution Channels & Promotion', prompt: 'Moving stock via rail, road, pipeline, or airfreight is a core decision within ___.', options: ['physical distribution (logistics)', 'brand logo sketching', 'trade union strikes', 'equity underwriting'], correctIndex: 0, explanation: 'Logistics manages transport, warehousing, and inventory flow to customers.' },
+    { topic: 'Digital Marketing & Customer Service', prompt: 'Unsought products like life insurance or funeral services usually depend heavily on ___.', options: ['self-service checkout only', 'persuasive personal selling and targeted awareness', 'stock clearance sales', 'blind vending machines'], correctIndex: 1, explanation: 'Unsought goods require proactive selling because buyers rarely seek them out daily.' },
+    { topic: 'Marketing Mix & 4Ps', prompt: 'Charging two distinct market segments different prices for the exact same service, such as student vs adult cinema tickets, is ___.', options: ['price discrimination', 'dumping', 'uniform flat pricing', 'predatory bartering'], correctIndex: 0, explanation: 'Price discrimination adjusts price by buyer segment, time, or location.' },
+    { topic: 'Distribution Channels & Promotion', prompt: 'Which marketing intermediary brings buyers and sellers together to negotiate without taking ownership of the goods?', options: ['Wholesaler', 'Broker', 'Retail chain owner', 'Stockist'], correctIndex: 1, explanation: 'A broker facilitates exchange on commission without taking title to inventory.' },
+    { topic: 'Branding, Packaging & Pricing', prompt: 'The added commercial value and customer trust associated with a famous brand name is called ___.', options: ['brand equity', 'salvage value', 'trade deficit', 'working stock'], correctIndex: 0, explanation: 'Brand equity reflects the strength, loyalty, and premium power of a recognized brand.' },
   ],
   'General Knowledge': [
     { topic: 'International Organizations', prompt: 'Where is the permanent headquarters of the Economic Community of West African States (ECOWAS)?', options: ['Accra, Ghana', 'Abuja, Nigeria', 'Lome, Togo', 'Dakar, Senegal'], correctIndex: 1, explanation: 'The ECOWAS Commission is headquartered in Abuja, Nigeria.' },
@@ -227,6 +244,23 @@ const CURATED_POOLS: Record<string, RawFact[]> = {
     { topic: 'Current Affairs & Governance', prompt: 'Which document is required alongside O’Level verification and JAMB registration to check Nigerian university admission offers?', options: ['JAMB CAPS portal profile', 'Driver’s license', 'Export manifest', 'Customs tariff receipt'], correctIndex: 0, explanation: 'Candidates accept or monitor admissions via JAMB CAPS.' },
     { topic: 'Nigerian Civic Institutions', prompt: 'How many Senatorial Districts exist in Nigeria’s National Assembly Senate?', options: ['72', '109', '360', '774'], correctIndex: 1, explanation: 'Three senators from each of 36 states plus one from the FCT total 109.' },
     { topic: 'African Integration & Economy', prompt: 'Which West African country uses the Cedi as its official currency?', options: ['Liberia', 'Ghana', 'The Gambia', 'Sierra Leone'], correctIndex: 1, explanation: 'The Ghanaian Cedi (GHS) is Ghana’s official currency.' },
+    { topic: 'Nigerian Civic Institutions', prompt: 'How many Local Government Areas (LGAs) are constitutionally recognized across Nigeria?', options: ['360', '540', '774', '812'], correctIndex: 2, explanation: 'The 1999 Constitution schedules 774 Local Government Areas in Nigeria.' },
+    { topic: 'Current Affairs & Governance', prompt: 'What is the full name of Nigeria’s central tax revenue collection authority for federal taxes?', options: ['FIRS (Federal Inland Revenue Service)', 'CBN', 'INEC', 'NCC'], correctIndex: 0, explanation: 'FIRS assesses, collects, and accounts for federal taxes in Nigeria.' },
+    { topic: 'Science, Tech & Innovation', prompt: 'Which blood group is commonly termed the universal red-cell donor for emergencies?', options: ['AB+', 'O negative (O-)', 'A+', 'B+'], correctIndex: 1, explanation: 'O-negative red cells lack A, B, and RhD antigens.' },
+    { topic: 'International Organizations', prompt: 'The permanent headquarters of the United Nations Organization (UNO) is in ___.', options: ['Geneva', 'New York City', 'Vienna', 'Paris'], correctIndex: 1, explanation: 'UN main headquarters sits in New York City, USA.' },
+    { topic: 'Nigerian Civic Institutions', prompt: 'Which Nigerian national monument appears on the ₦100 commemorative banknote alongside Chief Obafemi Awolowo?', options: ['Zuma Rock', 'Tinubu Square', 'Kainji Dam', 'Third Mainland Bridge'], correctIndex: 0, explanation: 'Zuma Rock in Niger State features on the Naira heritage series.' },
+    { topic: 'African Integration & Economy', prompt: 'Which Kenyan environmentalist became the first African woman to win the Nobel Peace Prize (2004)?', options: ['Wangari Maathai', 'Ellen Johnson Sirleaf', 'Graça Machel', 'Dora Akunyili'], correctIndex: 0, explanation: 'Prof. Wangari Maathai founded the Green Belt Movement and won in 2004.' },
+    { topic: 'Current Affairs & Governance', prompt: 'Which regulatory agency oversees telecommunications and SIM-NIN compliance in Nigeria?', options: ['NCC (Nigerian Communications Commission)', 'NBC', 'NCAA', 'NIMC only'], correctIndex: 0, explanation: 'The NCC regulates telecoms operators and spectrum licensing in Nigeria.' },
+    { topic: 'Science, Tech & Innovation', prompt: 'What does HTTP stand for on the World Wide Web?', options: ['High Transmission Text Path', 'HyperText Transfer Protocol', 'Hybrid Terminal Transfer Process', 'Hardware Tool Transport Port'], correctIndex: 1, explanation: 'HTTP stands for HyperText Transfer Protocol.' },
+    { topic: 'Nigerian Civic Institutions', prompt: 'What motto is inscribed on the scroll of Nigeria’s Coat of Arms?', options: ['Justice and Liberty', 'Unity and Faith, Peace and Progress', 'One Nation, One Destiny', 'Knowledge and Service'], correctIndex: 1, explanation: 'Nigeria’s national motto is "Unity and Faith, Peace and Progress".' },
+    { topic: 'International Organizations', prompt: 'Which organization awards the annual CAF African Footballer of the Year honour?', options: ['FIFA directly', 'Confederation of African Football (CAF)', 'ECOWAS Sports Council', 'UNESCO'], correctIndex: 1, explanation: 'CAF governs continental African football competitions and awards.' },
+    { topic: 'Current Affairs & Governance', prompt: 'Which document serves as Nigeria’s primary national identity number managed by NIMC?', options: ['NIN (National Identification Number)', 'TIN', 'CAC BN', 'FRSC Plate'], correctIndex: 0, explanation: 'The 11-digit NIN is mandatory for JAMB profile code generation and civic services.' },
+    { topic: 'Science, Tech & Innovation', prompt: 'Which gas constitutes roughly 78% of dry Earth atmosphere by volume?', options: ['Oxygen', 'Nitrogen', 'Carbon dioxide', 'Argon'], correctIndex: 1, explanation: 'Air is approximately 78% nitrogen and 21% oxygen.' },
+    { topic: 'African Integration & Economy', prompt: 'The River Nile empties northward into which major sea?', options: ['Red Sea', 'Mediterranean Sea', 'Atlantic Ocean', 'Indian Ocean'], correctIndex: 1, explanation: 'The Nile flows northward through Egypt into the Mediterranean Sea.' },
+    { topic: 'Nigerian Civic Institutions', prompt: 'Which official conducts criminal anti-corruption prosecutions for economic and financial crimes in Nigeria?', options: ['EFCC', 'FRSC', 'NIPOST', 'SON'], correctIndex: 0, explanation: 'The Economic and Financial Crimes Commission (EFCC) investigates financial crimes.' },
+    { topic: 'African Integration & Economy', prompt: 'Which Nigerian oil refinery commissioned in Lagos is Africa’s largest single-train petroleum refinery?', options: ['Kaduna Refinery', 'Dangote Refinery', 'Warri Refinery', 'Eleme Depot'], correctIndex: 1, explanation: 'The Dangote Refinery in Ibeju-Lekki, Lagos has a 650,000 bpd capacity.' },
+    { topic: 'Current Affairs & Governance', prompt: 'What is the full name of the Nigerian exam board responsible for Senior School Certificate Examinations alongside WAEC?', options: ['NECO (National Examinations Council)', 'NBTE', 'JAMB', 'NUC'], correctIndex: 0, explanation: 'NECO conducts the Senior School Certificate Examination nationally in Nigeria.' },
+    { topic: 'Science, Tech & Innovation', prompt: 'Which chemical element has the atomic symbol Fe and is essential in human haemoglobin?', options: ['Fluorine', 'Iron', 'Iodine', 'Lead'], correctIndex: 1, explanation: 'Iron (Fe, from Latin ferrum) carries oxygen in haemoglobin.' },
   ],
   'Nigerian History': [
     { topic: 'Colonial Conquest & Amalgamation', prompt: 'In which year did Sir Frederick Lugard amalgamate the Northern and Southern Protectorates of Nigeria?', options: ['1900', '1914', '1922', '1946'], correctIndex: 1, explanation: 'The amalgamation of Northern and Southern Nigeria took effect on 1 January 1914.' },
@@ -254,6 +288,23 @@ const CURATED_POOLS: Record<string, RawFact[]> = {
     { topic: 'Post-Independence & Republics', prompt: 'Nigeria’s Fourth Republic continuous democratic era commenced on ___.', options: ['12 June 1993', '29 May 1999', '1 October 1998', '29 May 2007'], correctIndex: 1, explanation: 'Democratic civilian governance returned on 29 May 1999.' },
     { topic: 'Pre-Colonial States & Empires', prompt: 'The Sayfawa Dynasty ruled which long-lasting empire around Lake Chad?', options: ['Kanem-Bornu Empire', 'Old Oyo Empire', 'Nupe Kingdom', 'Igala Kingdom'], correctIndex: 0, explanation: 'The Sayfawa dynasty governed Kanem-Bornu for nearly a millennium.' },
     { topic: 'Post-Independence & Republics', prompt: 'Festac ’77, hosted in Lagos in 1977, celebrated ___.', options: ['Commonwealth athletic games', 'Black and African Arts and Culture worldwide', 'European railway centenary', 'OPEC oil summit'], correctIndex: 1, explanation: 'FESTAC ’77 was the Second World Black and African Festival of Arts and Culture.' },
+    { topic: 'Pre-Colonial States & Empires', prompt: 'Which title denoted the supreme spiritual and political ruler of the Benin Kingdom?', options: ['Alaafin', 'Oba of Benin', 'Mai', 'Attah'], correctIndex: 1, explanation: 'The Oba of Benin exercises supreme traditional authority over the Edo kingdom.' },
+    { topic: 'Pre-Colonial States & Empires', prompt: 'Which ancient Igbo archaeological site revealed intricate leaded bronze ritual vessels dating back to the 9th century AD?', options: ['Igbo-Ukwu', 'Badagry', 'Kano City', 'Calabar'], correctIndex: 0, explanation: 'Thurstan Shaw’s excavations at Igbo-Ukwu uncovered 9th-century bronze works.' },
+    { topic: 'Trans-Saharan & Atlantic Trade', prompt: 'Which northern Nigerian commercial city became the foremost terminus of trans-Saharan leather, kolanut, and textile caravans?', options: ['Kano', 'Lokoja', 'Warri', 'Enugu'], correctIndex: 0, explanation: 'Kano served as a thriving hub connecting West African forest goods to North Africa.' },
+    { topic: 'Colonial Conquest & Amalgamation', prompt: 'What British policy used existing Emirs, Obas, and Warrant Chiefs to administer colonized territories locally?', options: ['Assimilation', 'Indirect Rule', 'Federal Parity', 'Direct Socialism'], correctIndex: 1, explanation: 'Lugard popularized Indirect Rule by governing through indigenous authorities.' },
+    { topic: 'Colonial Conquest & Amalgamation', prompt: 'Which Niger Delta ruler of Itsekiri was deposed by the British in 1894 over palm-oil trade control?', options: ['Nana Olomu', 'King Pepple', 'Eyo Honesty II', 'Kosoko'], correctIndex: 0, explanation: 'Nana Olomu of Ebrohimi resisted British trade interference until 1894.' },
+    { topic: 'Nationalism & Constitutional Growth', prompt: 'Which 1951 constitution introduced a central House of Representatives and ministerial offices for Nigerians?', options: ['Macpherson Constitution', 'Clifford Constitution', 'Lyttelton Constitution', '1963 Constitution'], correctIndex: 0, explanation: 'The 1951 Macpherson Constitution followed broad nationwide consultations.' },
+    { topic: 'Nationalism & Constitutional Growth', prompt: 'Which 1954 constitution formally established Nigeria as a true federation sharing powers between the centre and regions?', options: ['Richards Constitution', 'Lyttelton Constitution', 'Clifford Constitution', '1979 Constitution'], correctIndex: 1, explanation: 'The 1954 Lyttelton Constitution institutionalized Nigerian federalism.' },
+    { topic: 'Nationalism & Constitutional Growth', prompt: 'Who founded the Action Group (AG) in 1951 to champion regional development and free primary education in the West?', options: ['Sir Ahmadu Bello', 'Chief Obafemi Awolowo', 'Dr. Nnamdi Azikiwe', 'Aminu Kano'], correctIndex: 1, explanation: 'Chief Obafemi Awolowo led the Action Group as Western Region Premier.' },
+    { topic: 'Nationalism & Constitutional Growth', prompt: 'Who was the first Premier of Northern Nigeria and founder of the Northern People’s Congress (NPC)?', options: ['Sir Ahmadu Bello (Sardauna of Sokoto)', 'Sir Abubakar Tafawa Balewa', 'Malam Aminu Kano', 'Joseph Tarka'], correctIndex: 0, explanation: 'Sir Ahmadu Bello served as Premier of the Northern Region.' },
+    { topic: 'Post-Independence & Republics', prompt: 'What tragic political conflict occurred in Nigeria between July 1967 and January 1970?', options: ['The Nigerian Civil War', 'The Kano Riot of 1953', 'The Census Crisis only', 'The Aba Tax Riot'], correctIndex: 0, explanation: 'The Nigerian Civil War lasted from 1967 until January 1970.' },
+    { topic: 'Post-Independence & Republics', prompt: 'The post-war national reconciliation policy proclaimed in January 1970 was encapsulated in the phrase ___.', options: ['"Winner takes all"', '"No victor, no vanquished"', '"Total partition"', '"Regional secession"'], correctIndex: 1, explanation: 'Gen. Yakubu Gowon declared "No victor, no vanquished" alongside Reconstruction, Rehabilitation, and Reconciliation.' },
+    { topic: 'Post-Independence & Republics', prompt: 'In which year was Abuja officially proclaimed Nigeria’s Federal Capital Territory replacing Lagos as seat of government (completed Dec 1991)?', options: ['1976 (decreed) / 1991 (relocated)', '1960', '2003', '1954'], correctIndex: 0, explanation: 'Abuja was decreed in 1976 and officially became the seat of government in December 1991.' },
+    { topic: 'Post-Independence & Republics', prompt: 'Which Nigerian organization founded in 1973 fosters national integration among new university graduates?', options: ['NNDP', 'NYSC (National Youth Service Corps)', 'NCNC', 'OPD'], correctIndex: 1, explanation: 'The NYSC scheme was established by Decree No. 24 in May 1973.' },
+    { topic: 'Nationalism & Constitutional Growth', prompt: 'Who led the Abeokuta Women’s Union campaign against unfair colonial taxation and championed women’s suffrage in Nigeria?', options: ['Margaret Ekpo', 'Funmilayo Ransome-Kuti', 'Kudirat Abiola', 'Gambo Sawaba'], correctIndex: 1, explanation: 'Chief Funmilayo Ransome-Kuti mobilized Egba women and led historic suffrage advocacy.' },
+    { topic: 'Pre-Colonial States & Empires', prompt: 'Which riverine trading empire centred around the Confluence was known for Bida brassware and glass bead craft?', options: ['Nupe Kingdom', 'Benin Kingdom', 'Kanem-Bornu', 'Calabar Efik'], correctIndex: 0, explanation: 'The Nupe Kingdom around Bida excelled in glassmaking, brasswork, and Niger commerce.' },
+    { topic: 'Colonial Conquest & Amalgamation', prompt: 'Which 1914 British Governor-General was assisted in Southern administration from Lagos before becoming Nigeria’s first Governor-General?', options: ['Sir Frederick Lugard', 'Sir Hugh Clifford', 'Sir Arthur Richards', 'Lord Palmerston'], correctIndex: 0, explanation: 'Sir Frederick Lugard served as Governor-General of amalgamated Nigeria (1914–1919).' },
+    { topic: 'Post-Independence & Republics', prompt: 'Which 1973 national educational initiative aimed to expand affordable primary schooling across Nigeria?', options: ['Universal Primary Education (UPE) prep', 'Structural Adjustment Programme', 'Operation Feed the Nation only', 'Indigenization Decree'], correctIndex: 0, explanation: 'Nigeria’s 1970s Universal Primary Education drive expanded nationwide classroom access.' },
   ],
   'Use of English': [
     { topic: 'Lexis & Structure', prompt: 'Choose the option that best completes the gap: Neither the principal nor the tutors ___ aware of the rescheduled JAMB briefing.', options: ['was', 'were', 'is', 'has been'], correctIndex: 1, explanation: 'With "neither...nor", the verb agrees with the nearer plural subject "tutors".' },
@@ -580,40 +631,32 @@ export function getCompleteQuestionBank(): QuestionItem[] {
     });
   }
 
-  // Step 2: Partition all unique questions strictly across Mocks 1..25 without repeating any question across mocks
+  // Step 2: Partition all unique real questions across Mocks 1..25 (60 English + 40 per other subject)
   const items: QuestionItem[] = [];
   for (const subject of ALL_JAMB_SUBJECTS) {
     const realPool = groupedBySubject[subject] || [];
-    const perMockTarget = subject === 'Use of English' ? 10 : 5;
-    let cursor = 0;
-
-    for (let mockNum = 1; mockNum <= 25; mockNum++) {
-      for (let slot = 0; slot < perMockTarget; slot++) {
-        if (cursor < realPool.length) {
-          const picked = realPool[cursor++];
-          items.push({
-            ...picked,
-            mockNumber: mockNum,
-          });
-        } else {
-          const gen = buildParametricFallback(subject, mockNum, slot);
-          const gKey = normalizePromptKey(gen.prompt);
-          seenPrompts.add(gKey);
-          items.push(gen);
-        }
-      }
-    }
-
-    // Any overflow real questions (e.g. from Use of English 638, Government 271, Lit 222, CRS 222)
-    // remain available in fullBank without mockNumber collision for Topic Practice mode!
-    while (cursor < realPool.length) {
-      items.push(realPool[cursor++]);
-    }
+    const perMockTarget = subject === 'Use of English' ? 60 : 40;
+    realPool.forEach((picked, index) => {
+      const assignedMock = Math.floor(index / perMockTarget) + 1;
+      items.push({
+        ...picked,
+        mockNumber: assignedMock <= 25 ? assignedMock : undefined,
+      });
+    });
   }
 
   cachedFullBank = items;
   return cachedFullBank;
 }
+
+const PARAMETRIC_CALC_SUBJECTS = new Set([
+  'Mathematics',
+  'Physics',
+  'Chemistry',
+  'Accounting',
+  'Economics',
+  'Marketing',
+]);
 
 export function getMockQuestionsForAttempt(
   department: DepartmentName,
@@ -641,47 +684,63 @@ export function getMockQuestionsForAttempt(
   const selected: QuestionItem[] = [];
 
   for (const subj of subjects) {
-    const perSubjLimit =
-      department === 'General'
-        ? subj === 'Use of English'
-          ? 10
-          : subj === 'General Knowledge'
-          ? 8
-          : 7
-        : subj === 'Use of English'
-        ? 10
-        : 5;
+    const perSubjLimit = subj === 'Use of English' ? 60 : 40;
 
     const matchesSubj = (qSubj: string) =>
       qSubj === subj || (subj === 'Accounting' && qSubj === 'Financial Accounting');
 
-    const builtIn = fullBank.filter(
-      (q) => matchesSubj(q.subject) && q.mockNumber === safeMock
-    );
-    const overflowPool = fullBank.filter(
-      (q) => matchesSubj(q.subject) && !q.mockNumber
-    );
     const tutorMatch = firestoreQuestions.filter(
       (q) => matchesSubj(q.subject) && (!q.mockNumber || q.mockNumber === safeMock)
     );
+    const subjBank = fullBank.filter((q) => matchesSubj(q.subject));
+    const exactMockSlice = subjBank.filter((q) => q.mockNumber === safeMock);
+    const overflowPool = subjBank.filter((q) => !q.mockNumber);
 
     const bucket: QuestionItem[] = [];
-    // Include at most 1 tutor-uploaded question slice specific to safeMock first
-    if (tutorMatch.length > 0 && safeMock - 1 < tutorMatch.length) {
-      const tq = tutorMatch[safeMock - 1];
-      const tk = normalizePromptKey(tq.prompt);
-      if (tk && !usedInThisAttempt.has(tk)) {
-        usedInThisAttempt.add(tk);
-        bucket.push({ ...tq, subject: subj });
-      }
+    const addCandidate = (q: QuestionItem, forceSubject?: string): boolean => {
+      if (bucket.length >= perSubjLimit) return false;
+      const ck = normalizePromptKey(q.prompt);
+      if (!ck || usedInThisAttempt.has(ck)) return false;
+      usedInThisAttempt.add(ck);
+      bucket.push(forceSubject ? { ...q, subject: forceSubject } : q);
+      return true;
+    };
+
+    // 1. Tutor-uploaded Firestore questions for this subject/mock
+    for (const tq of tutorMatch) {
+      if (bucket.length >= perSubjLimit) break;
+      addCandidate(tq, subj);
     }
 
-    for (const candidate of [...builtIn, ...overflowPool]) {
+    // 2. Non-repeating dedicated slice for safeMock
+    for (const candidate of exactMockSlice) {
       if (bucket.length >= perSubjLimit) break;
-      const ck = normalizePromptKey(candidate.prompt);
-      if (!ck || usedInThisAttempt.has(ck)) continue;
-      usedInThisAttempt.add(ck);
-      bucket.push(candidate);
+      addCandidate(candidate);
+    }
+
+    // 3. Unassigned overflow real questions
+    for (const candidate of overflowPool) {
+      if (bucket.length >= perSubjLimit) break;
+      addCandidate(candidate);
+    }
+
+    // 4. Higher-mock top-up: generate unique calculation questions for quantitative subjects first
+    let paramSlot = 0;
+    while (bucket.length < perSubjLimit && PARAMETRIC_CALC_SUBJECTS.has(subj) && paramSlot < perSubjLimit * 2) {
+      const gen = buildParametricFallback(subj, safeMock, paramSlot++);
+      addCandidate(gen);
+    }
+
+    // 5. Guarantee full target count (60 English / 40 per elective) using coprime deterministic rotation of unique real questions
+    if (bucket.length < perSubjLimit && subjBank.length > 0) {
+      const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
+      const step =
+        [13, 11, 7, 5, 3].find((candidate) => candidate < subjBank.length && gcd(candidate, subjBank.length) === 1) ?? 1;
+      const start = (safeMock * 17) % subjBank.length;
+      for (let i = 0; i < subjBank.length && bucket.length < perSubjLimit; i++) {
+        const idx = (start + i * step) % subjBank.length;
+        addCandidate(subjBank[idx]);
+      }
     }
 
     selected.push(...bucket);

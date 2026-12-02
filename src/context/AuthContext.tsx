@@ -29,6 +29,7 @@ import {
   db,
   googleProvider,
   handleFirestoreError,
+  isTransientFirestoreOfflineError,
   OperationType,
   PRIMARY_ADMIN_EMAIL,
 } from '../lib/firebase';
@@ -573,7 +574,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as NotificationItem[];
         setNotifications(list.reverse());
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'notifications')
+      (err) => {
+        if (!isTransientFirestoreOfflineError(err)) {
+          handleFirestoreError(err, OperationType.LIST, 'notifications');
+        }
+      }
     );
 
     const codeQuery = canMatchEmail
@@ -585,7 +590,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       (snap) => {
         setAccessCodes(snap.docs.map((d) => ({ id: d.id, ...d.data() })) as AccessCodeRecord[]);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'accessCodes')
+      (err) => {
+        if (!isTransientFirestoreOfflineError(err)) {
+          handleFirestoreError(err, OperationType.LIST, 'accessCodes');
+        }
+      }
     );
 
     return () => {

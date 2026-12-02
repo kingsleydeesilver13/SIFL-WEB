@@ -44,7 +44,7 @@ import type { CertificateRecord, DepartmentName, MockAttempt, QuestionItem } fro
 
 type Step = 1 | 2 | 3 | 4 | 5; // 5 = Printable Result Sheet & Certificate
 
-const EXAM_DURATION_SEC = 30 * 60;
+const EXAM_DURATION_SEC = 120 * 60;
 
 interface SavedExamDraft {
   uid: string;
@@ -189,7 +189,7 @@ export const MockExamPage: React.FC = () => {
         parsed &&
         parsed.uid === firebaseUser.uid &&
         Array.isArray(parsed.questions) &&
-        parsed.questions.length > 0 &&
+        parsed.questions.length >= 120 &&
         parsed.mockNumber === nextMockNumber &&
         parsed.endTimestamp > Date.now()
       ) {
@@ -1296,7 +1296,7 @@ export const MockExamPage: React.FC = () => {
                 You are taking sequential <strong className="text-white">Mock #{activeMockNumber} of 25</strong> with non-repeating questions across Use of English and your department combination.
               </li>
               <li>
-                Total duration is <strong className="text-white">30 minutes</strong>. The timer runs in the top bar and auto-submits when time runs out.
+                Total duration is <strong className="text-white">120 minutes (2 hours)</strong> across <strong className="text-white">60 Use of English</strong> questions and <strong className="text-white">40 questions</strong> for each remaining subject ({department === 'General' ? '140' : '180'} questions total). The timer runs in the top bar and auto-submits when time runs out.
               </li>
               <li>
                 Click an option or press <strong className="text-white">A, B, C, or D</strong> to answer. Click your chosen option again to clear it. Press <strong className="text-white">N</strong> (or →) for Next and <strong className="text-white">P</strong> (or ←) for Previous.
@@ -1546,7 +1546,7 @@ export const MockExamPage: React.FC = () => {
             </section>
 
             {/* Navigator Sidebar */}
-            <aside className="rounded-2xl border border-white/10 bg-[#15171E] p-4 shadow-xl">
+            <aside className="max-h-[75vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#15171E] p-4 shadow-xl">
               <details open>
                 <summary className="cursor-pointer font-display text-sm font-bold text-white flex items-center justify-between">
                   <span>Navigator</span>
