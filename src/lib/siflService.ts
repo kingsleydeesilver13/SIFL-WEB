@@ -32,9 +32,25 @@ import {
 import {
   db,
   handleFirestoreError,
+  isTransientFirestoreOfflineError,
   OperationType,
   PRIMARY_ADMIN_EMAIL,
 } from './firebase';
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out`)), ms);
+    promise
+      .then((val) => {
+        clearTimeout(timer);
+        resolve(val);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
 import type {
   AccessCodeRecord,
   CertificateRecord,
@@ -457,21 +473,21 @@ export async function deleteNewsBriefing(newsId: string) {
 }
 
 export async function fetchQuestionsByDept(dept?: DepartmentName): Promise<QuestionItem[]> {
+  const fallback = () =>
+    dept
+      ? SEED_QUESTIONS.filter((q) => q.department === dept || q.department === 'General')
+      : SEED_QUESTIONS;
   try {
     const qRef = dept
       ? query(collection(db, 'questions'), where('department', 'in', [dept, 'General']))
       : collection(db, 'questions');
-    const snap = await getDocs(qRef);
+    const snap = await withTimeout(getDocs(qRef), 2200, 'fetchQuestionsByDept');
     if (snap.empty) {
-      return dept
-        ? SEED_QUESTIONS.filter((q) => q.department === dept || q.department === 'General')
-        : SEED_QUESTIONS;
+      return fallback();
     }
     return snap.docs.map((d) => ({ id: d.id, ...d.data() })) as QuestionItem[];
   } catch {
-    return dept
-      ? SEED_QUESTIONS.filter((q) => q.department === dept || q.department === 'General')
-      : SEED_QUESTIONS;
+    return fallback();
   }
 }
 
@@ -1511,7 +1527,11 @@ export async function resolveAccessCodeForMock(params: {
       };
     }
     try {
-      const snap = await getDoc(doc(db, 'primaryAdminSettings', 'mockAccess'));
+      const snap = await withTimeout(
+        getDoc(doc(db, 'primaryAdminSettings', 'mockAccess')),
+        4500,
+        'primaryAdminSettings lookup'
+      );
       const storedCode = snap.exists() ? String(snap.data()?.adminMockCode || '').toUpperCase() : '';
       if (!storedCode || storedCode !== cleanCode) {
         return {
@@ -1525,6 +1545,15 @@ export async function resolveAccessCodeForMock(params: {
         resolvedDepartment: params.requestedDepartment || 'Science',
       };
     } catch (error) {
+      if (
+        isTransientFirestoreOfflineError(error) ||
+        (error instanceof Error && error.message.includes('timed out'))
+      ) {
+        return {
+          valid: false,
+          error: 'Network connection is slow or offline while checking the Admin Master Code. Please retry.',
+        };
+      }
       handleFirestoreError(error, OperationType.GET, 'primaryAdminSettings/mockAccess');
     }
   }
@@ -1533,7 +1562,7 @@ export async function resolveAccessCodeForMock(params: {
     const codeRef = doc(db, 'accessCodes', cleanCode);
     let snap;
     try {
-      snap = await getDoc(codeRef);
+      snap = await withTimeout(getDoc(codeRef), 4500, 'accessCode lookup');
     } catch (readErr) {
       const code = (readErr as { code?: string })?.code || '';
       const msg = readErr instanceof Error ? readErr.message : String(readErr);
@@ -1541,6 +1570,12 @@ export async function resolveAccessCodeForMock(params: {
         return {
           valid: false,
           error: 'Access denied: this access code is invalid or assigned to another student.',
+        };
+      }
+      if (isTransientFirestoreOfflineError(readErr) || msg.includes('timed out')) {
+        return {
+          valid: false,
+          error: 'Unable to reach SIFL servers to verify your access code. Check your internet connection and retry.',
         };
       }
       throw readErr;
@@ -1600,6 +1635,15 @@ export async function resolveAccessCodeForMock(params: {
       codeRecord: data,
     };
   } catch (error) {
+    if (
+      isTransientFirestoreOfflineError(error) ||
+      (error instanceof Error && error.message.includes('timed out'))
+    ) {
+      return {
+        valid: false,
+        error: 'Network timeout while verifying your access code. Please try again.',
+      };
+    }
     handleFirestoreError(error, OperationType.GET, `accessCodes/${cleanCode}`);
   }
 }

@@ -21,9 +21,14 @@ import {
 } from 'lucide-react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { CertificateCanvas } from '../components/CertificateCanvas';
+import { FormattedPrompt, formatPromptHtml } from '../components/FormattedPrompt';
 import { SiflMark } from '../components/SiflLogo';
 import { useAuth } from '../context/AuthContext';
-import { DEPT_SUBJECTS_LOOKUP, getMockQuestionsForAttempt } from '../data/questionBank';
+import {
+  DEPT_SUBJECTS_LOOKUP,
+  getMockQuestionsForAttempt,
+  normalizeSubjectName,
+} from '../data/questionBank';
 import {
   db,
   PRIMARY_ADMIN_EMAIL,
@@ -85,6 +90,26 @@ function getPerformanceBand(pct: number): { label: string; colorHex: string; tex
 function getDefaultElectives(dept: DepartmentName): string[] {
   const pool = (DEPT_SUBJECTS_LOOKUP[dept] || []).filter((s) => s !== 'Use of English');
   return pool.slice(0, 3);
+}
+
+function resolveElectivesForDepartment(dept: DepartmentName, savedSubjects?: string[]): string[] {
+  const allowed = (DEPT_SUBJECTS_LOOKUP[dept] || []).filter((s) => s !== 'Use of English');
+  if (!Array.isArray(savedSubjects) || savedSubjects.length === 0) {
+    return allowed.slice(0, 3);
+  }
+  const matched: string[] = [];
+  for (const raw of savedSubjects) {
+    const canonical = normalizeSubjectName(raw);
+    if (canonical !== 'Use of English' && allowed.includes(canonical) && !matched.includes(canonical)) {
+      matched.push(canonical);
+    }
+    if (matched.length === 3) break;
+  }
+  for (const fallback of allowed) {
+    if (matched.length >= 3) break;
+    if (!matched.includes(fallback)) matched.push(fallback);
+  }
+  return matched.slice(0, 3);
 }
 
 function escapeHtml(str: string): string {
@@ -149,7 +174,7 @@ export const MockExamPage: React.FC = () => {
     (profile?.role === 'primary_admin' ||
       profile?.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL);
 
-  const draftStorageKey = `sifl_cbt_session_v2_${firebaseUser?.uid || 'guest'}`;
+  const draftStorageKey = `sifl_cbt_session_v3_${firebaseUser?.uid || 'guest'}`;
 
   const completedMocks = Array.isArray(profile?.completedMocks) ? profile.completedMocks : [];
   let nextMockNumber = 1;
@@ -185,14 +210,22 @@ export const MockExamPage: React.FC = () => {
         return;
       }
       const parsed = JSON.parse(raw) as SavedExamDraft;
-      if (
+      const isValidDraft =
         parsed &&
         parsed.uid === firebaseUser.uid &&
         Array.isArray(parsed.questions) &&
-        parsed.questions.length >= 120 &&
+        parsed.questions.length === 180 &&
+        parsed.questions.every(
+          (q) =>
+            Boolean(q?.id) &&
+            typeof q?.prompt === 'string' &&
+            q.prompt.trim().length > 0 &&
+            Array.isArray(q?.options) &&
+            q.options.length === 4
+        ) &&
         parsed.mockNumber === nextMockNumber &&
-        parsed.endTimestamp > Date.now()
-      ) {
+        parsed.endTimestamp > Date.now();
+      if (isValidDraft) {
         setSavedDraft(parsed);
       } else {
         localStorage.removeItem(draftStorageKey);
@@ -539,7 +572,7 @@ export const MockExamPage: React.FC = () => {
       setUsedAdminMasterCode(isMaster);
       setDepartment(lockedDept);
       if (!isMaster && profile.subjectComboLocked && Array.isArray(profile.jambSubjects) && profile.jambSubjects.length === 4) {
-        setSelectedElectives(profile.jambSubjects.filter((s) => s !== 'Use of English'));
+        setSelectedElectives(resolveElectivesForDepartment(lockedDept, profile.jambSubjects));
       } else {
         setSelectedElectives(getDefaultElectives(lockedDept));
       }
@@ -610,11 +643,18 @@ export const MockExamPage: React.FC = () => {
 
       const chosenCombo =
         department === 'General'
-          ? ['Use of English', 'General Knowledge', 'Nigerian History']
+          ? ['Use of English', 'General Knowledge', 'Nigerian History', 'Civic Education']
           : !usedAdminMasterCode && !isPrimaryAdmin && profile?.subjectComboLocked && profile.jambSubjects?.length === 4
-            ? profile.jambSubjects
-            : ['Use of English', ...selectedElectives];
+            ? ['Use of English', ...resolveElectivesForDepartment(department, profile.jambSubjects)]
+            : ['Use of English', ...resolveElectivesForDepartment(department, selectedElectives)];
       const selected = getMockQuestionsForAttempt(department, mockNumberToRun, firestorePool, chosenCombo);
+
+      if (selected.length !== 180) {
+        setCodeError(
+          `Expected 180 questions (60 Use of English + 40 per subject), got ${selected.length}. Please refresh or re-select your subjects.`
+        );
+        return;
+      }
 
       const targetEnd = Date.now() + EXAM_DURATION_SEC * 1000;
       setQuestions(selected);
@@ -630,6 +670,12 @@ export const MockExamPage: React.FC = () => {
       });
       setStep(4);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setCodeError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load mock questions right now. Please try again.'
+      );
     } finally {
       setLaunching(false);
     }
@@ -714,7 +760,7 @@ export const MockExamPage: React.FC = () => {
         const chosen = answers[q.id];
         return `<div class="rv">
           <small>${escapeHtml(q.subject)} · Item ${idx + 1}</small>
-          <div><strong>${escapeHtml(q.prompt)}</strong></div>
+          <div><strong>${formatPromptHtml(q.prompt, escapeHtml)}</strong></div>
           <div>Your answer: <b>${chosen == null ? 'Not answered' : escapeHtml(q.options[chosen])}</b> · Correct: <b>${escapeHtml(q.options[q.correctIndex])}</b></div>
           ${q.explanation ? `<small>Explanation: ${escapeHtml(q.explanation)}</small>` : ''}
         </div>`;
@@ -1176,7 +1222,7 @@ export const MockExamPage: React.FC = () => {
                             <option value="Science">Science (Eng, Phy, Math, Bio, Chem, Geo)</option>
                             <option value="Art">Art (Eng, Govt, Lit, CRS, IRS, Econ, Bio, Mkt)</option>
                             <option value="Commercial">Commercial (Eng, Govt, Comm, Acct, Mkt, Bio)</option>
-                            <option value="General">General Class (Eng, Gen. Knowledge, History)</option>
+                            <option value="General">General Class (Eng, Gen. Knowledge, History, Civic)</option>
                           </select>
                         ) : (
                           <div className="mt-2 flex min-h-[46px] items-center justify-between rounded-xl border border-white/10 bg-[#0D0E12] px-4 py-3 text-sm">
@@ -1203,7 +1249,7 @@ export const MockExamPage: React.FC = () => {
                               setDepartment(c.department);
                               setSelectedElectives(
                                 profile?.subjectComboLocked && profile.jambSubjects?.length === 4
-                                  ? profile.jambSubjects.filter((s) => s !== 'Use of English')
+                                  ? resolveElectivesForDepartment(c.department, profile.jambSubjects)
                                   : getDefaultElectives(c.department)
                               );
                               setCodeError('');
@@ -1296,7 +1342,7 @@ export const MockExamPage: React.FC = () => {
                 You are taking sequential <strong className="text-white">Mock #{activeMockNumber} of 25</strong> with non-repeating questions across Use of English and your department combination.
               </li>
               <li>
-                Total duration is <strong className="text-white">120 minutes (2 hours)</strong> across <strong className="text-white">60 Use of English</strong> questions and <strong className="text-white">40 questions</strong> for each remaining subject ({department === 'General' ? '140' : '180'} questions total). The timer runs in the top bar and auto-submits when time runs out.
+                Total duration is <strong className="text-white">120 minutes (2 hours)</strong> across <strong className="text-white">60 Use of English</strong> questions and <strong className="text-white">40 questions</strong> for each of your 3 remaining subjects (<strong className="text-white">180 questions total</strong>). The timer runs in the top bar and auto-submits when time runs out.
               </li>
               <li>
                 Click an option or press <strong className="text-white">A, B, C, or D</strong> to answer. Click your chosen option again to clear it. Press <strong className="text-white">N</strong> (or →) for Next and <strong className="text-white">P</strong> (or ←) for Previous.
@@ -1398,6 +1444,9 @@ export const MockExamPage: React.FC = () => {
                       <span className="inline-flex items-center rounded-full border border-[#F59E0B] bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#0E0F13]">
                         Nigerian History
                       </span>
+                      <span className="inline-flex items-center rounded-full border border-[#F59E0B] bg-[#F59E0B] px-4 py-2 text-xs font-semibold text-[#0E0F13]">
+                        Civic Education
+                      </span>
                     </>
                   ) : (
                     electiveOptions.map((subj) => {
@@ -1453,6 +1502,23 @@ export const MockExamPage: React.FC = () => {
           </div>
         )}
 
+        {/* Step 4: Fallback guard if questions array is unexpectedly empty */}
+        {step === 4 && !currentQuestion && (
+          <div className="mt-8 rounded-2xl border border-amber-500/40 bg-[#15171E] p-8 text-center space-y-4">
+            <h2 className="font-display text-xl font-bold text-white">Unable to Display Mock Question</h2>
+            <p className="text-sm text-zinc-300">
+              Your mock session could not load all 180 questions cleanly. Return to Subject Combination to reload Mock #{activeMockNumber}.
+            </p>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className="rounded-xl bg-[#F59E0B] px-5 py-2.5 text-sm font-bold text-[#0E0F13] cursor-pointer"
+            >
+              Reload Mock Questions
+            </button>
+          </div>
+        )}
+
         {/* Step 4: Active Split CBT Workspace (Single Question Card + Navigator Sidebar) */}
         {step === 4 && currentQuestion && (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_290px] items-start">
@@ -1473,7 +1539,7 @@ export const MockExamPage: React.FC = () => {
                 }`}
               >
                 <p className="text-base sm:text-lg font-semibold leading-relaxed text-zinc-900">
-                  {currentQuestion.prompt}
+                  <FormattedPrompt text={currentQuestion.prompt} />
                 </p>
 
                 <div className="mt-5 space-y-2.5">
@@ -1910,7 +1976,9 @@ export const MockExamPage: React.FC = () => {
                                 {isRight ? 'Correct' : 'Missed'}
                               </span>
                             </div>
-                            <p className="mt-1 font-semibold text-zinc-900">{q.prompt}</p>
+                            <p className="mt-1 font-semibold text-zinc-900">
+                              <FormattedPrompt text={q.prompt} />
+                            </p>
                             <p className="mt-1.5 text-zinc-700">
                               Your answer:{' '}
                               <span className="font-bold text-zinc-900">

@@ -64,9 +64,9 @@ export const DEPARTMENTS_CONFIG: Array<{
     id: 'General',
     name: 'General Class (Universal)',
     code: 'GEN',
-    subjects: ['Use of English', 'General Knowledge', 'Nigerian History'],
+    subjects: ['Use of English', 'General Knowledge', 'Nigerian History', 'Civic Education'],
     leadExecutive: 'SIFL Senate Academic Board',
-    summary: 'Universal class for every SIFL scholar covering Use of English, General Knowledge, and Nigerian History.',
+    summary: 'Universal class for every SIFL scholar covering Use of English, General Knowledge, Nigerian History, and Civic Education.',
   },
 ];
 

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock, DownloadCloud, Lock, RefreshCw, WifiOff } from 'lucide-react';
 import { doc, increment, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { FormattedPrompt } from '../components/FormattedPrompt';
 import { useAuth } from '../context/AuthContext';
 import {
   ALL_JAMB_SUBJECTS,
@@ -135,12 +136,14 @@ export const PracticeSpacePage: React.FC = () => {
     loadDailySet(subject, topic);
   }, [subject, topic]);
 
+  const submitRef = useRef<() => void>(() => {});
+
   useEffect(() => {
     if (submitted || questions.length === 0) return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
-          handleSubmit();
+          submitRef.current();
           return 0;
         }
         return prev - 1;
@@ -198,6 +201,8 @@ export const PracticeSpacePage: React.FC = () => {
       }
     }
   };
+
+  submitRef.current = handleSubmit;
 
   const availableTopics = subject === 'ALL' ? [] : SUBJECT_TOPICS_MAP[subject] || [];
   const remainingToday = Math.max(0, DAILY_LIMIT - usedToday);
@@ -350,7 +355,9 @@ export const PracticeSpacePage: React.FC = () => {
                 <p className="text-xs text-zinc-400">
                   Question {idx + 1} · {q.subject} {q.topic ? `· ${q.topic}` : ''} · {q.examType} {q.year || ''}
                 </p>
-                <p className="mt-2 text-sm font-medium leading-relaxed text-white">{q.prompt}</p>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-white">
+                  <FormattedPrompt text={q.prompt} />
+                </p>
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {q.options.map((opt, oIdx) => {
                     const isSelected = chosen === oIdx;

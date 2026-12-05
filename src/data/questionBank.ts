@@ -18,6 +18,7 @@ export const ALL_JAMB_SUBJECTS = [
   'Geography',
   'General Knowledge',
   'Nigerian History',
+  'Civic Education',
 ] as const;
 
 export const DEPT_SUBJECTS_LOOKUP: Record<DepartmentName, string[]> = {
@@ -47,7 +48,7 @@ export const DEPT_SUBJECTS_LOOKUP: Record<DepartmentName, string[]> = {
     'Chemistry',
     'Geography',
   ],
-  General: ['Use of English', 'General Knowledge', 'Nigerian History'],
+  General: ['Use of English', 'General Knowledge', 'Nigerian History', 'Civic Education'],
 };
 
 export const SUBJECT_TOPICS_MAP: Record<string, string[]> = {
@@ -162,6 +163,13 @@ export const SUBJECT_TOPICS_MAP: Record<string, string[]> = {
     'Colonial Conquest & Amalgamation',
     'Nationalism & Constitutional Growth',
     'Post-Independence & Republics',
+  ],
+  'Civic Education': [
+    'Values, Citizenship & Nationalism',
+    'Human Rights & Rule of Law',
+    'Democracy, Elections & Governance',
+    'Public Service & Anti-Corruption',
+    'Traffic Rules, Youth & Social Order',
   ],
 };
 
@@ -355,7 +363,115 @@ const CURATED_POOLS: Record<string, RawFact[]> = {
     { topic: 'Economic Geography & Nigeria', prompt: 'Which Nigerian port is located furthest inland along the Niger Delta / Warri estuary system?', options: ['Apapa Port', 'Warri Port', 'Port Harcourt', 'Onne Port'], correctIndex: 1, explanation: 'Warri Port lies along the Warri River inland channel of the western Niger Delta.' },
     { topic: 'Climatology & Vegetation', prompt: 'The seasonal dry, dusty northeast trade wind blowing across Nigeria between November and March is ___.', options: ['Monsoon wind', 'Harmattan', 'Chinook', 'Westerlies'], correctIndex: 1, explanation: 'Harmattan carries cool dry Saharan air across Nigeria in winter months.' },
   ],
+  'Civic Education': [
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Which civic value promotes fairness, impartiality, and giving every citizen their due right?', options: ['Nepotism', 'Justice', 'Apathy', 'Intolerance'], correctIndex: 1, explanation: 'Justice upholds equal rights, fairness, and impartial treatment under the law.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'Which chapter of the 1999 Constitution of Nigeria protects Fundamental Human Rights?', options: ['Chapter I', 'Chapter IV', 'Chapter VII', 'Chapter VIII'], correctIndex: 1, explanation: 'Chapter IV (Sections 33–46) entrenches Fundamental Rights in the 1999 Constitution.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'Which civic quality requires elected leaders to explain and justify their public decisions and spending to citizens?', options: ['Secrecy', 'Accountability', 'Autocracy', 'Favoritism'], correctIndex: 1, explanation: 'Accountability requires officeholders to render transparent stewardship of public trust.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Acquiring Nigerian citizenship by birth applies when either parent or grandparent is ___.', options: ['a foreign diplomat', 'a Nigerian citizen', 'a tourist', 'an expatriate contractor'], correctIndex: 1, explanation: 'Section 25 of the 1999 Constitution grants citizenship by birth through Nigerian parentage/descent.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'What does the principle of the rule of law mean above all else?', options: ['Rulers are above statutes', 'Every citizen and government official is subject to the law', 'Courts obey political parties', 'Police impose taxes without trial'], correctIndex: 1, explanation: 'Rule of law affirms supremacy of law, equality before the law, and protection of rights.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'Refusal or lack of interest by eligible citizens to vote or participate in public affairs is called ___.', options: ['patriotism', 'political apathy', 'civic duty', 'suffrage'], correctIndex: 1, explanation: 'Political apathy weakens democratic accountability and representation.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Which Nigerian agency is mandated to investigate public-sector bribery and foster integrity in public offices?', options: ['ICPC', 'FRSC', 'NIPOST', 'NCAA'], correctIndex: 0, explanation: 'The Independent Corrupt Practices and Other Related Offences Commission (ICPC) investigates public corruption.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Which federal agency is primarily charged with enforcing highway safety and issuing driver’s licences in Nigeria?', options: ['NAFDAC', 'FRSC (Federal Road Safety Corps)', 'EFCC', 'SON'], correctIndex: 1, explanation: 'The FRSC oversees traffic safety, road rescue, and driver licensing.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Standing upright at attention while the Nigerian National Anthem is rendered demonstrates ___.', options: ['civic disrespect', 'patriotism and national reverence', 'political apathy', 'sectional bias'], correctIndex: 1, explanation: 'Honouring national symbols reflects civic pride and patriotism.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'Which right guarantees that an accused person cannot be held indefinitely without trial before a competent court?', options: ['Right to personal liberty and fair hearing', 'Right to evade taxes', 'Right to unlawful assembly', 'Right to libel'], correctIndex: 0, explanation: 'Sections 35 and 36 guarantee personal liberty and timely fair hearing.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'In a representative democracy, citizens choose lawmakers and executives periodically through ___.', options: ['military decrees', 'free and fair elections', 'hereditary succession', 'secret appointments'], correctIndex: 1, explanation: 'Periodic credible elections legitimize representative democratic governance.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'What civic institution checks public grievances against administrative unfairness or maladministration in Nigeria?', options: ['Public Complaints Commission (Ombudsman)', 'Nigeria Customs Service', 'Board of Internal Revenue', 'National Boundary Commission'], correctIndex: 0, explanation: 'The Public Complaints Commission investigates citizens’ complaints against administrative injustice.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'At a standard road traffic light intersection, what action does an amber (yellow) light signal to approaching drivers?', options: ['Accelerate rapidly', 'Prepare to stop safely as the light is about to turn red', 'Reverse immediately', 'Ignore pedestrians'], correctIndex: 1, explanation: 'Amber warns drivers to slow down and stop safely before red appears.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Active readiness to make personal sacrifices for the unity, progress, and defence of one’s nation is termed ___.', options: ['sabotage', 'patriotism', 'nepotism', 'sectionalism'], correctIndex: 1, explanation: 'Patriotism denotes devoted love and service toward one’s country.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'Which arm of government interprets laws and resolves disputes over constitutional rights?', options: ['Legislature', 'Executive', 'Judiciary', 'Civil Service'], correctIndex: 2, explanation: 'An independent judiciary interprets statutes and enforces constitutional rights.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'Popular participation in democracy allows ordinary citizens to ___.', options: ['dictate military coups', 'influence policy decisions, vote, and join civic debates', 'abolish courts', 'avoid civic taxes'], correctIndex: 1, explanation: 'Popular participation connects citizens directly with governance and policy accountability.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Which agency leads rehabilitation, awareness, and law enforcement against illicit narcotic trafficking in Nigeria?', options: ['NDLEA', 'NAPTIP', 'CBN', 'INEC'], correctIndex: 0, explanation: 'The National Drug Law Enforcement Agency (NDLEA) combats illicit drug abuse and trafficking.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Which agency tackles human trafficking and protects vulnerable victims of forced labour in Nigeria?', options: ['NAPTIP', 'FRSC', 'NCC', 'FIRS'], correctIndex: 0, explanation: 'NAPTIP is the National Agency for the Prohibition of Trafficking in Persons.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Cooperating peacefully with neighbours of diverse ethnicities, religions, and cultures reflects ___.', options: ['communal intolerance', 'inter-communal tolerance and national integration', 'ethnocentrism', 'vigilantism'], correctIndex: 1, explanation: 'Respectful coexistence strengthens unity across Nigeria’s diverse communities.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'Under Nigerian law, when may a citizen’s freedom of movement be lawfully restricted?', options: ['At a political party’s whim', 'During valid public health quarantines, curfews, or court convictions', 'Whenever a neighbour complains', 'For speaking local languages'], correctIndex: 1, explanation: 'Section 45 allows narrowly tailored lawful restrictions for public order, defence, or health.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'What is the minimum constitutional voting age in Nigeria?', options: ['16 years', '18 years', '21 years', '25 years'], correctIndex: 1, explanation: 'Nigerian citizens aged 18 and above are eligible to register and vote.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Promptly paying legitimate income tax and rates enables government to ___.', options: ['finance schools, roads, healthcare, and public infrastructure', 'create electoral apathy', 'suspend constitutional rights', 'encourage tax evasion'], correctIndex: 0, explanation: 'Tax compliance funds essential public utilities and national development.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Why are zebra crossings marked with white stripes across busy urban roads?', options: ['To allow parking on sidewalks', 'To give pedestrians safe priority when crossing', 'To mark drag-racing lanes', 'To guide cargo lorries only'], correctIndex: 1, explanation: 'Drivers must yield to pedestrians safely using designated zebra crossings.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Which quality helps citizens acquire practical vocational skills to create jobs instead of relying solely on public payroll?', options: ['Self-reliance', 'Dependency', 'Bribery', 'Loitering'], correctIndex: 0, explanation: 'Self-reliance fosters entrepreneurship, skill acquisition, and economic resilience.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'Free legal representation offered by the Legal Aid Council ensures that indigent accused citizens enjoy ___.', options: ['fair hearing regardless of income', 'automatic acquittal', 'exemption from traffic laws', 'immunity from arrest'], correctIndex: 0, explanation: 'Legal aid protects equal access to justice for low-income citizens.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'Civil society organizations (CSOs) support democratic governance primarily by ___.', options: ['monitoring elections, advocating rights, and holding public officials accountable', 'commanding army divisions', 'printing national currency', 'dissolving parliament'], correctIndex: 0, explanation: 'CSOs educate voters, monitor public spending, and defend civic freedoms.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Which anti-graft body in Nigeria focuses specifically on economic and financial fraud such as advance-fee scams and money laundering?', options: ['EFCC', 'SON', 'NYSC', 'NIMC'], correctIndex: 0, explanation: 'The EFCC investigates and prosecutes economic and financial crimes.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Cultism on secondary school or university campuses poses grave danger because it leads to ___.', options: ['academic excellence', 'violence, intimidation, expulsion, and loss of life', 'scholarship expansion', 'peaceful mentorship'], correctIndex: 1, explanation: 'Campus cultism fuels violent crime, disruption of study, and severe legal penalties.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'Integrity in public and personal life refers to ___.', options: ['changing loyalty for bribes', 'consistent honesty and adherence to strong moral principles', 'hiding audit records', 'breaking promises under pressure'], correctIndex: 1, explanation: 'Integrity means doing what is ethical even without supervision.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'Respecting copyright and avoiding examination malpractice uphold the civic value of ___.', options: ['honesty and merit', 'embezzlement', 'falsification', 'cronyism'], correctIndex: 0, explanation: 'Academic honesty preserves credibility and rewards genuine effort.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'What does "Federal Character" in the Nigerian Constitution seek to ensure?', options: ['Dominance of one region in federal appointments', 'Broad ethnic and regional representation in public institutions', 'Abolition of state legislatures', 'Single-party rule'], correctIndex: 1, explanation: 'Federal Character promotes inclusive representation across Nigeria’s states.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Which conduct by a civil servant breaches the Code of Conduct Bureau rules?', options: ['Declaring assets accurately', 'Operating undisclosed foreign accounts and taking kickbacks', 'Serving the public impartially', 'Keeping punctuality records'], correctIndex: 1, explanation: 'Public officers must declare assets and avoid conflicts of interest or bribery.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Wearing a fastened seatbelt in a moving vehicle primarily reduces ___.', options: ['fuel octane', 'severe injury or ejection during sudden collisions', 'tyre pressure', 'highway tolls'], correctIndex: 1, explanation: 'Seatbelts restrain occupants and sharply lower fatal crash injuries.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'A citizen can demonstrate responsible parenting and community mentorship by ___.', options: ['neglecting wards’ education', 'modelling discipline, moral values, and support for schooling', 'encouraging truancy', 'ignoring civic duties'], correctIndex: 1, explanation: 'Responsible guidance nurtures law-abiding, productive youth.' },
+    { topic: 'Human Rights & Rule of Law', prompt: 'What international declaration adopted by the UN in 1948 sets out baseline human freedoms globally?', options: ['Universal Declaration of Human Rights (UDHR)', 'Treaty of Versailles', 'Kyoto Protocol', 'Lagos Plan of Action'], correctIndex: 0, explanation: 'The UN General Assembly adopted the UDHR on 10 December 1948.' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'Why is an independent electoral commission vital for peaceful leadership transitions?', options: ['It rigs results for incumbents', 'It conducts impartial voter registration, balloting, and collation', 'It appoints governors without votes', 'It bans opposition campaigns'], correctIndex: 1, explanation: 'Impartial election administration builds public trust in outcomes.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Whistleblowing in public governance encourages citizens to ___.', options: ['conceal embezzlement', 'safely report fraud and misuse of public funds', 'spread false rumours', 'evade customs inspection'], correctIndex: 1, explanation: 'Whistleblowing exposes corruption while protecting good-faith reporters.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Which infection-prevention practice helps protect communities against HIV/AIDS transmission?', options: ['Sharing unsterilized sharp blades', 'Using screened blood, abstinence/mutual fidelity, and sterile medical instruments', 'Ignoring public health screening', 'Stigmatizing patients'], correctIndex: 1, explanation: 'Safe medical screening, sterile instruments, and preventive awareness curb transmission.' },
+    { topic: 'Values, Citizenship & Nationalism', prompt: 'In the Nigerian National Pledge, citizens promise to be "faithful, loyal and ___".', options: ['wealthy', 'honest', 'powerful', 'silent'], correctIndex: 1, explanation: 'The pledge reads: "I pledge to Nigeria my country, to be faithful, loyal and honest..."' },
+    { topic: 'Democracy, Elections & Governance', prompt: 'Local Government Councils constitute which tier of government in Nigeria’s federal structure?', options: ['First tier', 'Second tier', 'Third (grassroots) tier', 'Fourth tier'], correctIndex: 2, explanation: 'Nigeria operates Federal (1st), State (2nd), and Local Government (3rd) tiers.' },
+    { topic: 'Public Service & Anti-Corruption', prompt: 'Which trait undermines public service efficiency when workers delay files unless paid unofficial fees?', options: ['Meritocracy', 'Extortion and red-tape corruption', 'Transparency', 'Due process'], correctIndex: 1, explanation: 'Bribery and artificial delays erode trust and public service delivery.' },
+    { topic: 'Traffic Rules, Youth & Social Order', prompt: 'Which emergency measure should every vehicle carry alongside a spare tyre and jack?', options: ['Reflective warning triangle and functional fire extinguisher', 'Extra stereo speaker', 'Uncovered petrol keg', 'Tinted glass spray'], correctIndex: 0, explanation: 'Warning triangles and fire extinguishers are mandatory road-safety equipment.' },
+  ],
 };
+
+const SUBJECT_ALIASES: Record<string, string> = {
+  english: 'Use of English',
+  'use of english': 'Use of English',
+  'english language': 'Use of English',
+  govt: 'Government',
+  government: 'Government',
+  literature: 'Literature in English',
+  'literature in english': 'Literature in English',
+  'lit in english': 'Literature in English',
+  lit: 'Literature in English',
+  crs: 'CRS',
+  crk: 'CRS',
+  'christian religious studies': 'CRS',
+  'christian religious studies (crs)': 'CRS',
+  'christian religious knowledge': 'CRS',
+  irs: 'IRS',
+  irk: 'IRS',
+  'islamic religious studies': 'IRS',
+  'islamic religious studies (irs)': 'IRS',
+  'islamic studies': 'IRS',
+  econs: 'Economics',
+  economics: 'Economics',
+  bio: 'Biology',
+  biology: 'Biology',
+  mkt: 'Marketing',
+  marketing: 'Marketing',
+  comm: 'Commerce',
+  commerce: 'Commerce',
+  acct: 'Accounting',
+  accounting: 'Accounting',
+  'financial accounting': 'Accounting',
+  phy: 'Physics',
+  physics: 'Physics',
+  math: 'Mathematics',
+  maths: 'Mathematics',
+  mathematics: 'Mathematics',
+  chem: 'Chemistry',
+  chemistry: 'Chemistry',
+  geo: 'Geography',
+  geography: 'Geography',
+  'general knowledge': 'General Knowledge',
+  'nigerian history': 'Nigerian History',
+  history: 'Nigerian History',
+  civic: 'Civic Education',
+  'civic education': 'Civic Education',
+};
+
+export function normalizeSubjectName(subj: string): string {
+  const key = String(subj || '').trim().toLowerCase();
+  return SUBJECT_ALIASES[key] || String(subj || '').trim();
+}
+
+function isValidQuestionItem(q: unknown): q is QuestionItem {
+  if (!q || typeof q !== 'object') return false;
+  const item = q as Partial<QuestionItem>;
+  if (typeof item.prompt !== 'string' || item.prompt.trim().length < 4) return false;
+  if (!Array.isArray(item.options) || item.options.length < 4) return false;
+  const opts = item.options.slice(0, 4);
+  if (opts.some((opt) => typeof opt !== 'string' || opt.trim().length === 0)) return false;
+  if (typeof item.correctIndex !== 'number' || !Number.isInteger(item.correctIndex)) return false;
+  if (item.correctIndex < 0 || item.correctIndex > 3) return false;
+  return true;
+}
 
 function normalizePromptKey(prompt: string): string {
   return prompt
@@ -372,51 +488,48 @@ function getDeptForSubject(subj: string): DepartmentName {
   return 'General';
 }
 
-// Parametric / non-repeating syllabus generator for unfilled higher-mock slots
+// Clean parametric JAMB syllabus generator (no robotic tags or identical repeats)
 function buildParametricFallback(
   subject: string,
   mockNumber: number,
   slotIndex: number
-): QuestionItem {
-  const topics = SUBJECT_TOPICS_MAP[subject] || ['Core Syllabus'];
-  const topic = topics[(slotIndex + mockNumber) % topics.length];
+): QuestionItem | null {
   const slug = subject.toLowerCase().replace(/[^a-z0-9]/g, '_');
   const id = `qb_${slug}_m${mockNumber}_q${slotIndex}`;
-  const dept = getDeptForSubject(subject);
 
   if (subject === 'Mathematics') {
     const a = 2 + ((mockNumber + slotIndex) % 7);
     const b = 3 + ((mockNumber * 2 + slotIndex) % 9);
-    const variant = (mockNumber + slotIndex) % 5;
+    const variant = (mockNumber * 3 + slotIndex) % 8;
     if (variant === 0) {
       const target = a * b + a;
       const ans = target / a;
       return {
         id, subject, department: 'Science', topic: 'Algebra & Quadratics', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Solve for x: ${a}x - ${a} = ${target - a}.`,
+        prompt: `Solve for x in the linear equation ${a}x - ${a} = ${target - a}.`,
         options: [`x = ${ans}`, `x = ${ans + 2}`, `x = ${ans - 1}`, `x = ${a + b}`],
         correctIndex: 0,
         explanation: `${a}x = ${target}, so x = ${ans}.`,
       };
     }
     if (variant === 1) {
-      const nSides = 5 + ((mockNumber + slotIndex) % 7);
+      const nSides = 5 + ((mockNumber + slotIndex) % 8);
       const sumAngles = (nSides - 2) * 180;
       return {
         id, subject, department: 'Science', topic: 'Geometry & Mensuration', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] What is the sum of interior angles of a polygon with ${nSides} sides?`,
+        prompt: `What is the sum of interior angles of a regular polygon with ${nSides} sides?`,
         options: [`${sumAngles - 180}°`, `${sumAngles}°`, `${sumAngles + 180}°`, `${nSides * 180}°`],
         correctIndex: 1,
-        explanation: `Sum = (n - 2) × 180° = ${sumAngles}°.`,
+        explanation: `Sum = (n - 2) × 180° = (${nSides} - 2) × 180° = ${sumAngles}°.`,
       };
     }
     if (variant === 2) {
-      const k = 2 + (mockNumber % 6);
+      const k = 2 + ((mockNumber + slotIndex) % 6);
       const p = 2 + (slotIndex % 4);
       const derivCoeff = k * p;
       return {
         id, subject, department: 'Science', topic: 'Calculus & Rates', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Find dy/dx if y = ${k}x^${p} + ${b}x.`,
+        prompt: `Find the derivative dy/dx if y = ${k}x^${p} + ${b}x.`,
         options: [
           `${derivCoeff}x^${p - 1} + ${b}`,
           `${k}x^${p - 1} + ${b}`,
@@ -424,35 +537,77 @@ function buildParametricFallback(
           `${derivCoeff}x^${p - 1}`,
         ],
         correctIndex: 0,
-        explanation: `Power rule gives ${k}·${p}x^(${p}-1) + ${b}.`,
+        explanation: `Using the power rule gives ${k}·${p}x^(${p}-1) + ${b}.`,
       };
     }
     if (variant === 3) {
-      const x1 = a * 2 + mockNumber;
+      const x1 = a * 2 + mockNumber + slotIndex;
       const x2 = x1 + 4;
       const x3 = x1 + 8;
       const mean = (x1 + x2 + x3) / 3;
       return {
         id, subject, department: 'Science', topic: 'Probability & Statistics', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Calculate the arithmetic mean of ${x1}, ${x2}, and ${x3}.`,
+        prompt: `Calculate the arithmetic mean of the numbers ${x1}, ${x2}, and ${x3}.`,
         options: [`${mean - 2}`, `${mean}`, `${mean + 2}`, `${mean + 4}`],
         correctIndex: 1,
-        explanation: `Mean = (${x1}+${x2}+${x3})/3 = ${mean}.`,
+        explanation: `Mean = (${x1} + ${x2} + ${x3}) / 3 = ${mean}.`,
       };
     }
-    const baseNum = 10 + mockNumber * 2 + slotIndex;
-    const bin = baseNum.toString(2);
+    if (variant === 4) {
+      const baseNum = 11 + mockNumber * 2 + slotIndex;
+      const bin = baseNum.toString(2);
+      return {
+        id, subject, department: 'Science', topic: 'Number Bases & Indices', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Convert the decimal number ${baseNum}₁₀ to binary (base 2).`,
+        options: [`${bin}₂`, `${(baseNum + 1).toString(2)}₂`, `${(baseNum - 1).toString(2)}₂`, `${(baseNum + 2).toString(2)}₂`],
+        correctIndex: 0,
+        explanation: `${baseNum} divided successively by 2 yields ${bin}₂.`,
+      };
+    }
+    if (variant === 5) {
+      const r1 = 2 + (slotIndex % 5);
+      const r2 = 3 + (mockNumber % 6);
+      const sumR = r1 + r2;
+      const prodR = r1 * r2;
+      return {
+        id, subject, department: 'Science', topic: 'Algebra & Quadratics', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Form the quadratic equation whose roots are ${r1} and ${r2}.`,
+        options: [
+          `x² - ${sumR}x + ${prodR} = 0`,
+          `x² + ${sumR}x + ${prodR} = 0`,
+          `x² - ${prodR}x + ${sumR} = 0`,
+          `x² - ${sumR}x - ${prodR} = 0`,
+        ],
+        correctIndex: 0,
+        explanation: `A quadratic with roots α and β is x² - (α+β)x + αβ = 0.`,
+      };
+    }
+    if (variant === 6) {
+      const firstTerm = 3 + ((mockNumber + slotIndex) % 6);
+      const diff = 2 + (slotIndex % 4);
+      const termPos = 6 + (mockNumber % 5);
+      const nth = firstTerm + (termPos - 1) * diff;
+      return {
+        id, subject, department: 'Science', topic: 'Algebra & Quadratics', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Find the ${termPos}th term of an arithmetic progression whose first term is ${firstTerm} and common difference is ${diff}.`,
+        options: [`${nth}`, `${nth - diff}`, `${nth + diff}`, `${firstTerm * termPos}`],
+        correctIndex: 0,
+        explanation: `T_n = a + (n - 1)d = ${firstTerm} + (${termPos - 1} × ${diff}) = ${nth}.`,
+      };
+    }
+    const radius = 7 * (1 + (slotIndex % 3));
+    const area = (22 / 7) * radius * radius;
     return {
-      id, subject, department: 'Science', topic: 'Number Bases & Indices', examType: 'JAMB', year: 2026, mockNumber,
-      prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Convert the decimal number ${baseNum}₁₀ to binary (base 2).`,
-      options: [`${bin}₂`, `${(baseNum + 1).toString(2)}₂`, `${(baseNum - 1).toString(2)}₂`, `${(baseNum + 2).toString(2)}₂`],
+      id, subject, department: 'Science', topic: 'Geometry & Mensuration', examType: 'JAMB', year: 2026, mockNumber,
+      prompt: `Calculate the area of a circle of radius ${radius} cm (take π = 22/7).`,
+      options: [`${area} cm²`, `${2 * (22 / 7) * radius} cm²`, `${area / 2} cm²`, `${area + 44} cm²`],
       correctIndex: 0,
-      explanation: `${baseNum} divided successively by 2 yields ${bin}₂.`,
+      explanation: `Area = πr² = (22/7) × ${radius} × ${radius} = ${area} cm².`,
     };
   }
 
   if (subject === 'Physics') {
-    const v = (mockNumber + slotIndex) % 4;
+    const v = (mockNumber * 2 + slotIndex) % 7;
     if (v === 0) {
       const u = 3 + (mockNumber % 8);
       const a = 2 + (slotIndex % 4);
@@ -460,7 +615,7 @@ function buildParametricFallback(
       const finalV = u + a * t;
       return {
         id, subject, department: 'Science', topic: 'Mechanics & Motion', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] A particle moving at ${u} m/s accelerates uniformly at ${a} m/s² for ${t} s. Calculate its final velocity.`,
+        prompt: `A particle moving initially at ${u} m/s accelerates uniformly at ${a} m/s² for ${t} s. Calculate its final velocity.`,
         options: [`${finalV - 2} m/s`, `${finalV} m/s`, `${finalV + 4} m/s`, `${u * t} m/s`],
         correctIndex: 1,
         explanation: `v = u + at = ${u} + (${a} × ${t}) = ${finalV} m/s.`,
@@ -472,7 +627,7 @@ function buildParametricFallback(
       const speed = freq * wl;
       return {
         id, subject, department: 'Science', topic: 'Waves & Optics', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] A wave of frequency ${freq} Hz has a wavelength of ${wl} m. What is its wave velocity?`,
+        prompt: `A progressive wave of frequency ${freq} Hz has a wavelength of ${wl} m. What is its wave velocity?`,
         options: [`${speed} m/s`, `${speed + freq} m/s`, `${Math.round(freq / wl)} m/s`, `${speed - wl} m/s`],
         correctIndex: 0,
         explanation: `v = fλ = ${freq} × ${wl} = ${speed} m/s.`,
@@ -484,105 +639,301 @@ function buildParametricFallback(
       const volt = i * r;
       return {
         id, subject, department: 'Science', topic: 'Electricity & Magnetism', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Calculate the potential difference across a ${r} Ω resistor carrying a steady current of ${i} A.`,
+        prompt: `Calculate the potential difference across a ${r} Ω ohmic resistor carrying a steady current of ${i} A.`,
         options: [`${(r / i).toFixed(1)} V`, `${i + r} V`, `${volt} V`, `${volt * 2} V`],
         correctIndex: 2,
         explanation: `Ohm’s law: V = IR = ${i} × ${r} = ${volt} V.`,
       };
     }
-    const mass = 2 + (mockNumber % 5);
-    const vel = 4 + ((slotIndex + mockNumber) % 6);
-    const ke = 0.5 * mass * vel * vel;
+    if (v === 3) {
+      const mass = 2 + ((mockNumber + slotIndex) % 5) * 2;
+      const vel = 4 + ((slotIndex + mockNumber) % 6);
+      const ke = 0.5 * mass * vel * vel;
+      return {
+        id, subject, department: 'Science', topic: 'Mechanics & Motion', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Find the kinetic energy of a ${mass} kg trolley moving along a horizontal track at ${vel} m/s.`,
+        options: [`${ke / 2} J`, `${ke} J`, `${ke * 2} J`, `${mass * vel} J`],
+        correctIndex: 1,
+        explanation: `KE = ½mv² = 0.5 × ${mass} × ${vel}² = ${ke} J.`,
+      };
+    }
+    if (v === 4) {
+      const v1 = 300 + slotIndex * 20;
+      const t1 = 300;
+      const t2 = 300 + ((mockNumber + slotIndex) % 4 + 1) * 75;
+      const v2 = Math.round((v1 * t2) / t1);
+      return {
+        id, subject, department: 'Science', topic: 'Gas Laws & Modern Physics', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `At constant pressure, a gas occupies ${v1} cm³ at 300 K. Find its new volume when heated to ${t2} K.`,
+        options: [`${v2} cm³`, `${v1} cm³`, `${Math.round(v1 / 2)} cm³`, `${v2 + 120} cm³`],
+        correctIndex: 0,
+        explanation: `Charles's law: V₂ = V₁(T₂/T₁) = ${v1} × (${t2}/300) = ${v2} cm³.`,
+      };
+    }
+    if (v === 5) {
+      const vr = 4 + (slotIndex % 4);
+      const eff = 75 + ((mockNumber + slotIndex) % 4) * 5;
+      const ma = ((eff / 100) * vr).toFixed(2);
+      return {
+        id, subject, department: 'Science', topic: 'Mechanics & Motion', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A pulley machine has a velocity ratio of ${vr} and an efficiency of ${eff}%. Calculate its mechanical advantage.`,
+        options: [`${ma}`, `${vr}`, `${(vr + 1).toFixed(2)}`, `${(eff / vr).toFixed(2)}`],
+        correctIndex: 0,
+        explanation: `Efficiency = (MA / VR) × 100%, hence MA = ${(eff / 100).toFixed(2)} × ${vr} = ${ma}.`,
+      };
+    }
+    const power = 500 + (slotIndex % 5) * 250;
+    const secs = 12 + (mockNumber % 5) * 4;
+    const work = power * secs;
     return {
       id, subject, department: 'Science', topic: 'Thermal Physics', examType: 'JAMB', year: 2026, mockNumber,
-      prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Find the kinetic energy of a ${mass} kg trolley moving at ${vel} m/s.`,
-      options: [`${ke / 2} J`, `${ke} J`, `${ke * 2} J`, `${mass * vel} J`],
-      correctIndex: 1,
-      explanation: `KE = ½mv² = 0.5 × ${mass} × ${vel}² = ${ke} J.`,
+      prompt: `An electric heater rated ${power} W operates steadily for ${secs} s. Calculate the total electrical energy dissipated.`,
+      options: [`${work} J`, `${Math.round(power / secs)} J`, `${work / 2} J`, `${power + secs} J`],
+      correctIndex: 0,
+      explanation: `Energy = Power × time = ${power} × ${secs} = ${work} J.`,
     };
   }
 
   if (subject === 'Chemistry') {
-    const v = (mockNumber + slotIndex) % 2;
+    const v = (mockNumber + slotIndex) % 5;
     if (v === 0) {
       const moles = 1 + ((mockNumber * 2 + slotIndex) % 9);
-      const mm = 40;
-      const mass = moles * mm;
+      const mass = moles * 40;
       return {
         id, subject, department: 'Science', topic: 'Stoichiometry & Gas Laws', examType: 'JAMB', year: 2026, mockNumber,
-        prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Calculate the mass of ${moles} mole(s) of NaOH. (Na=23, O=16, H=1)`,
+        prompt: `Calculate the mass in grams of ${moles} mole(s) of sodium hydroxide, NaOH (Na = 23, O = 16, H = 1).`,
         options: [`${mass} g`, `${mass + 20} g`, `${mass / 2} g`, `${moles * 23} g`],
         correctIndex: 0,
         explanation: `Molar mass of NaOH = 40 g/mol; mass = ${moles} × 40 = ${mass} g.`,
       };
     }
-    const vol = 200 + mockNumber * 15 + slotIndex * 10;
-    const p1 = 2;
-    const v2 = vol / 2;
+    if (v === 1) {
+      const vol = 200 + mockNumber * 15 + slotIndex * 10;
+      const p1 = 2;
+      const v2 = vol / 2;
+      return {
+        id, subject, department: 'Science', topic: 'Stoichiometry & Gas Laws', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `By Boyle’s law at constant temperature, ${vol} cm³ of gas at ${p1} atm is compressed to 4 atm. Find the new volume.`,
+        options: [`${v2} cm³`, `${vol} cm³`, `${vol * 2} cm³`, `${v2 + 50} cm³`],
+        correctIndex: 0,
+        explanation: `P₁V₁ = P₂V₂ => V₂ = (${p1} × ${vol}) / 4 = ${v2} cm³.`,
+      };
+    }
+    if (v === 2) {
+      const moles = 2 + ((mockNumber + slotIndex) % 6);
+      const volGas = moles * 22.4;
+      return {
+        id, subject, department: 'Science', topic: 'Stoichiometry & Gas Laws', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `What volume does ${moles} moles of oxygen gas occupy at s.t.p. (molar volume = 22.4 dm³)?`,
+        options: [`${volGas.toFixed(1)} dm³`, `${(volGas / 2).toFixed(1)} dm³`, `${(moles * 32).toFixed(1)} dm³`, `${(volGas + 22.4).toFixed(1)} dm³`],
+        correctIndex: 0,
+        explanation: `Volume at s.t.p. = n × 22.4 = ${moles} × 22.4 = ${volGas.toFixed(1)} dm³.`,
+      };
+    }
+    if (v === 3) {
+      const p = 11 + (slotIndex % 8);
+      const n = p + 1 + (mockNumber % 3);
+      const massNo = p + n;
+      return {
+        id, subject, department: 'Science', topic: 'Atomic Structure & Bonding', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A neutral atom contains ${p} protons and ${n} neutrons in its nucleus. What is its mass number?`,
+        options: [`${massNo}`, `${n - p}`, `${p}`, `${2 * p}`],
+        correctIndex: 0,
+        explanation: `Mass number = protons + neutrons = ${p} + ${n} = ${massNo}.`,
+      };
+    }
+    const c1 = 0.2 + (slotIndex % 3) * 0.2;
+    const v1 = 25;
+    const v2 = 50 + (mockNumber % 3) * 25;
+    const c2 = ((c1 * v1) / v2).toFixed(2);
     return {
-      id, subject, department: 'Science', topic: 'Stoichiometry & Gas Laws', examType: 'JAMB', year: 2026, mockNumber,
-      prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] By Boyle’s law at constant temperature, ${vol} cm³ of a gas at ${p1} atm is compressed to 4 atm. Find the new volume.`,
-      options: [`${v2} cm³`, `${vol} cm³`, `${vol * 2} cm³`, `${v2 + 50} cm³`],
+      id, subject, department: 'Science', topic: 'Acids, Bases & Salts', examType: 'JAMB', year: 2026, mockNumber,
+      prompt: `If ${v1} cm³ of ${c1.toFixed(1)} M HCl is diluted with distilled water to ${v2} cm³, calculate the final molarity.`,
+      options: [`${c2} M`, `${c1.toFixed(2)} M`, `${(Number(c2) * 2).toFixed(2)} M`, `${(c1 * 2).toFixed(2)} M`],
       correctIndex: 0,
-      explanation: `P₁V₁ = P₂V₂ => V₂ = (${p1} × ${vol}) / 4 = ${v2} cm³.`,
+      explanation: `C₁V₁ = C₂V₂ => C₂ = (${c1.toFixed(1)} × ${v1}) / ${v2} = ${c2} M.`,
     };
   }
 
   if (subject === 'Accounting') {
-    const cost = 200000 + mockNumber * 12000 + slotIndex * 5000;
-    const scrap = 20000 + slotIndex * 4000;
-    const life = 4 + (mockNumber % 3);
-    const dep = Math.round((cost - scrap) / life);
+    const v = (mockNumber + slotIndex) % 5;
+    if (v === 0) {
+      const cost = 200000 + mockNumber * 12000 + slotIndex * 5000;
+      const scrap = 20000 + slotIndex * 4000;
+      const life = 4 + (mockNumber % 3);
+      const dep = Math.round((cost - scrap) / life);
+      return {
+        id, subject, department: 'Commercial', topic: 'Depreciation & Adjustments', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Equipment costing ₦${cost.toLocaleString()} has an estimated residual value of ₦${scrap.toLocaleString()} over a ${life}-year useful life. Compute annual straight-line depreciation.`,
+        options: [`₦${dep.toLocaleString()}`, `₦${Math.round(cost / life).toLocaleString()}`, `₦${(dep + 5000).toLocaleString()}`, `₦${scrap.toLocaleString()}`],
+        correctIndex: 0,
+        explanation: `Annual Depreciation = (Cost - Residual Value) / Life = ₦${dep.toLocaleString()}.`,
+      };
+    }
+    if (v === 1) {
+      const sales = 450000 + slotIndex * 25000;
+      const cogs = 280000 + mockNumber * 5000;
+      const gp = sales - cogs;
+      return {
+        id, subject, department: 'Commercial', topic: 'Double Entry & Trial Balance', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A retail enterprise records Net Sales of ₦${sales.toLocaleString()} and Cost of Goods Sold of ₦${cogs.toLocaleString()}. Calculate Gross Profit.`,
+        options: [`₦${gp.toLocaleString()}`, `₦${(sales + cogs).toLocaleString()}`, `₦${(gp - 20000).toLocaleString()}`, `₦${cogs.toLocaleString()}`],
+        correctIndex: 0,
+        explanation: `Gross Profit = Net Sales - Cost of Goods Sold = ₦${gp.toLocaleString()}.`,
+      };
+    }
+    if (v === 2) {
+      const assets = 600000 + slotIndex * 40000;
+      const liabilities = 180000 + mockNumber * 10000;
+      const capital = assets - liabilities;
+      return {
+        id, subject, department: 'Commercial', topic: 'Double Entry & Trial Balance', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Using the accounting equation, if Total Assets stand at ₦${assets.toLocaleString()} and Total Liabilities are ₦${liabilities.toLocaleString()}, find Owner's Capital.`,
+        options: [`₦${capital.toLocaleString()}`, `₦${(assets + liabilities).toLocaleString()}`, `₦${(capital + 35000).toLocaleString()}`, `₦${liabilities.toLocaleString()}`],
+        correctIndex: 0,
+        explanation: `Capital = Assets - Liabilities = ₦${capital.toLocaleString()}.`,
+      };
+    }
+    if (v === 3) {
+      const currAssets = 240000 + slotIndex * 15000;
+      const currLiab = 110000 + mockNumber * 5000;
+      const wc = currAssets - currLiab;
+      return {
+        id, subject, department: 'Commercial', topic: 'Partnership & Company Accounts', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Given Current Assets of ₦${currAssets.toLocaleString()} and Current Liabilities of ₦${currLiab.toLocaleString()}, compute Working Capital.`,
+        options: [`₦${wc.toLocaleString()}`, `₦${(currAssets + currLiab).toLocaleString()}`, `₦${(wc - 15000).toLocaleString()}`, `₦${currLiab.toLocaleString()}`],
+        correctIndex: 0,
+        explanation: `Working Capital = Current Assets - Current Liabilities = ₦${wc.toLocaleString()}.`,
+      };
+    }
+    const cbBal = 85000 + slotIndex * 5000;
+    const unpres = 15000 + mockNumber * 1000;
+    const bankBal = cbBal + unpres;
     return {
-      id, subject, department: 'Commercial', topic: 'Depreciation & Adjustments', examType: 'JAMB', year: 2026, mockNumber,
-      prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Equipment costing ₦${cost.toLocaleString()} has an estimated residual value of ₦${scrap.toLocaleString()} over ${life} years. Compute annual straight-line depreciation.`,
-      options: [`₦${dep.toLocaleString()}`, `₦${Math.round(cost / life).toLocaleString()}`, `₦${(dep + 5000).toLocaleString()}`, `₦${scrap.toLocaleString()}`],
+      id, subject, department: 'Commercial', topic: 'Control Accounts & Bank Rec', examType: 'JAMB', year: 2026, mockNumber,
+      prompt: `A cash book shows a favourable bank column balance of ₦${cbBal.toLocaleString()}. If unpresented cheques total ₦${unpres.toLocaleString()} with no uncredited items, what is the bank statement balance?`,
+      options: [`₦${bankBal.toLocaleString()}`, `₦${(cbBal - unpres).toLocaleString()}`, `₦${cbBal.toLocaleString()}`, `₦${(bankBal + 10000).toLocaleString()}`],
       correctIndex: 0,
-      explanation: `Annual Depreciation = (Cost - Scrap) / Life = ₦${dep.toLocaleString()}.`,
+      explanation: `Bank Statement Balance = Cash Book Balance + Unpresented Cheques = ₦${bankBal.toLocaleString()}.`,
     };
   }
 
   if (subject === 'Economics') {
-    const fc = 2000 + mockNumber * 250;
-    const vc = 1200 + slotIndex * 350;
-    const tc = fc + vc;
+    const v = (mockNumber + slotIndex) % 5;
+    if (v === 0) {
+      const fc = 2000 + mockNumber * 250 + slotIndex * 100;
+      const vc = 1200 + slotIndex * 350;
+      const tc = fc + vc;
+      return {
+        id, subject, department: 'Art', topic: 'Production & Cost Curves', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A manufacturing firm incurs Total Fixed Cost of ₦${fc.toLocaleString()} and Total Variable Cost of ₦${vc.toLocaleString()}. Calculate its Total Cost.`,
+        options: [`₦${(fc - vc).toLocaleString()}`, `₦${tc.toLocaleString()}`, `₦${(tc + 500).toLocaleString()}`, `₦${(vc * 2).toLocaleString()}`],
+        correctIndex: 1,
+        explanation: `TC = TFC + TVC = ₦${tc.toLocaleString()}.`,
+      };
+    }
+    if (v === 1) {
+      const pctQ = 20 + (slotIndex % 4) * 10;
+      const pctP = 10;
+      const ped = pctQ / pctP;
+      return {
+        id, subject, department: 'Art', topic: 'Demand, Supply & Elasticity', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A ${pctP}% reduction in commodity price causes quantity demanded to rise by ${pctQ}%. Calculate the coefficient of price elasticity of demand.`,
+        options: [`${ped}`, `${(ped / 2).toFixed(1)}`, `${pctQ}`, `${pctP}`],
+        correctIndex: 0,
+        explanation: `PED = (% change in quantity) / (% change in price) = ${pctQ}/${pctP} = ${ped}.`,
+      };
+    }
+    if (v === 2) {
+      const qty = 40 + (slotIndex % 6) * 10;
+      const price = 150 + mockNumber * 10;
+      const tr = qty * price;
+      return {
+        id, subject, department: 'Art', topic: 'Market Structures & Money', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A seller disposes of ${qty} units of output at a uniform market price of ₦${price}. What is the firm's Total Revenue?`,
+        options: [`₦${tr.toLocaleString()}`, `₦${(tr + price).toLocaleString()}`, `₦${Math.round(tr / 2).toLocaleString()}`, `₦${(qty + price).toLocaleString()}`],
+        correctIndex: 0,
+        explanation: `Total Revenue = Price × Quantity = ₦${price} × ${qty} = ₦${tr.toLocaleString()}.`,
+      };
+    }
+    if (v === 3) {
+      const c = 600 + slotIndex * 50;
+      const i = 200 + mockNumber * 20;
+      const g = 150;
+      const nx = 50;
+      const gdp = c + i + g + nx;
+      return {
+        id, subject, department: 'Art', topic: 'National Income & Inflation', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `In an open economy, Consumption = ₦${c}B, Investment = ₦${i}B, Government Spending = ₦${g}B, and Net Exports = ₦${nx}B. Calculate GDP.`,
+        options: [`₦${gdp}B`, `₦${c + i}B`, `₦${gdp - 100}B`, `₦${gdp + 150}B`],
+        correctIndex: 0,
+        explanation: `GDP = C + I + G + (X - M) = ${c} + ${i} + ${g} + ${nx} = ₦${gdp}B.`,
+      };
+    }
+    const prevCost = 5000 + mockNumber * 200;
+    const nextCost = prevCost + 800 + (slotIndex % 5) * 150;
+    const mc = nextCost - prevCost;
     return {
       id, subject, department: 'Art', topic: 'Production & Cost Curves', examType: 'JAMB', year: 2026, mockNumber,
-      prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] A firm incurs Total Fixed Cost of ₦${fc.toLocaleString()} and Total Variable Cost of ₦${vc.toLocaleString()}. Find its Total Cost.`,
-      options: [`₦${(fc - vc).toLocaleString()}`, `₦${tc.toLocaleString()}`, `₦${(tc + 500).toLocaleString()}`, `₦${(vc * 2).toLocaleString()}`],
-      correctIndex: 1,
-      explanation: `TC = TFC + TVC = ₦${tc.toLocaleString()}.`,
+      prompt: `Total cost rises from ₦${prevCost.toLocaleString()} at 10 units to ₦${nextCost.toLocaleString()} at 11 units of output. Calculate the Marginal Cost of the 11th unit.`,
+      options: [`₦${mc.toLocaleString()}`, `₦${nextCost.toLocaleString()}`, `₦${(mc + 250).toLocaleString()}`, `₦${prevCost.toLocaleString()}`],
+      correctIndex: 0,
+      explanation: `MC = TC₁₁ - TC₁₀ = ₦${mc.toLocaleString()}.`,
     };
   }
 
   if (subject === 'Marketing') {
-    const cost = 1500 + mockNumber * 100 + slotIndex * 50;
-    const markupPct = 20 + ((mockNumber + slotIndex) % 4) * 5;
-    const sellPrice = Math.round(cost * (1 + markupPct / 100));
+    const v = (mockNumber + slotIndex) % 4;
+    if (v === 0) {
+      const cost = 1500 + mockNumber * 100 + slotIndex * 50;
+      const markupPct = 20 + ((mockNumber + slotIndex) % 4) * 5;
+      const sellPrice = Math.round(cost * (1 + markupPct / 100));
+      return {
+        id, subject, department: 'Commercial', topic: 'Branding, Packaging & Pricing', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `Under cost-plus pricing, a product costs ₦${cost.toLocaleString()} to manufacture and carries a ${markupPct}% markup. What is its selling price?`,
+        options: [`₦${sellPrice.toLocaleString()}`, `₦${(cost + markupPct * 10).toLocaleString()}`, `₦${(sellPrice + 250).toLocaleString()}`, `₦${(cost - 100).toLocaleString()}`],
+        correctIndex: 0,
+        explanation: `Selling price = ₦${cost.toLocaleString()} × (1 + ${markupPct}/100) = ₦${sellPrice.toLocaleString()}.`,
+      };
+    }
+    if (v === 1) {
+      const impr = 1000 + slotIndex * 200;
+      const clicks = 50 + (mockNumber % 4) * 20;
+      const ctr = ((clicks / impr) * 100).toFixed(1);
+      return {
+        id, subject, department: 'Commercial', topic: 'Digital Marketing & Customer Service', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `An online advert receives ${impr.toLocaleString()} impressions and generates ${clicks} clicks. Calculate its Click-Through Rate (CTR).`,
+        options: [`${ctr}%`, `${(Number(ctr) * 2).toFixed(1)}%`, `${(clicks / 10).toFixed(1)}%`, `10.0%`],
+        correctIndex: 0,
+        explanation: `CTR = (Clicks / Impressions) × 100 = (${clicks} / ${impr}) × 100 = ${ctr}%.`,
+      };
+    }
+    if (v === 2) {
+      const fc = 120000 + mockNumber * 10000;
+      const price = 500 + (slotIndex % 3) * 100;
+      const vc = 300;
+      const bep = Math.round(fc / (price - vc));
+      return {
+        id, subject, department: 'Commercial', topic: 'Branding, Packaging & Pricing', examType: 'JAMB', year: 2026, mockNumber,
+        prompt: `A firm has Fixed Costs of ₦${fc.toLocaleString()}, unit selling price ₦${price}, and variable cost ₦${vc} per unit. How many units must it sell to break even?`,
+        options: [`${bep} units`, `${Math.round(fc / price)} units`, `${bep + 100} units`, `${bep * 2} units`],
+        correctIndex: 0,
+        explanation: `Break-Even Point = Fixed Cost / (Price - Variable Cost) = ${fc} / (${price} - ${vc}) = ${bep} units.`,
+      };
+    }
+    const listPrice = 20000 + slotIndex * 2000;
+    const discPct = 10 + (mockNumber % 3) * 5;
+    const netPrice = Math.round(listPrice * (1 - discPct / 100));
     return {
-      id, subject, department: 'Commercial', topic: 'Branding, Packaging & Pricing', examType: 'JAMB', year: 2026, mockNumber,
-      prompt: `[Mock ${mockNumber} · Q${slotIndex + 1}] Under cost-plus pricing, a product costs ₦${cost.toLocaleString()} to make and carries a ${markupPct}% markup. What is its selling price?`,
-      options: [`₦${sellPrice.toLocaleString()}`, `₦${(cost + markupPct * 10).toLocaleString()}`, `₦${(sellPrice + 250).toLocaleString()}`, `₦${(cost - 100).toLocaleString()}`],
+      id, subject, department: 'Commercial', topic: 'Distribution Channels & Promotion', examType: 'JAMB', year: 2026, mockNumber,
+      prompt: `A wholesaler offers a ${discPct}% trade discount on goods with a list price of ₦${listPrice.toLocaleString()}. What net amount does the retailer pay?`,
+      options: [`₦${netPrice.toLocaleString()}`, `₦${(listPrice - discPct * 100).toLocaleString()}`, `₦${(netPrice + 1000).toLocaleString()}`, `₦${listPrice.toLocaleString()}`],
       correctIndex: 0,
-      explanation: `Selling price = ₦${cost.toLocaleString()} × (1 + ${markupPct}/100) = ₦${sellPrice.toLocaleString()}.`,
+      explanation: `Net Price = List Price × (1 - ${discPct}/100) = ₦${netPrice.toLocaleString()}.`,
     };
   }
 
-  const pool = CURATED_POOLS[subject] || CURATED_POOLS['Use of English'];
-  const baseFact = pool[(mockNumber * 5 + slotIndex) % pool.length];
-  return {
-    id,
-    subject,
-    department: dept,
-    topic: topic || baseFact.topic,
-    examType: 'JAMB',
-    year: 2026,
-    mockNumber,
-    prompt: `[Mock ${mockNumber} · Series ${slotIndex + 1}] ${baseFact.prompt}`,
-    options: [...baseFact.options],
-    correctIndex: baseFact.correctIndex,
-    explanation: baseFact.explanation,
-  };
+  return null;
 }
 
 let cachedFullBank: QuestionItem[] | null = null;
@@ -595,8 +946,8 @@ export function getCompleteQuestionBank(): QuestionItem[] {
   const groupedBySubject: Record<string, QuestionItem[]> = {};
 
   const pushUnique = (item: QuestionItem) => {
-    const canonicalSubject =
-      item.subject === 'Financial Accounting' ? 'Accounting' : item.subject;
+    if (!isValidQuestionItem(item)) return;
+    const canonicalSubject = normalizeSubjectName(item.subject);
     const key = normalizePromptKey(item.prompt);
     if (!key || seenPrompts.has(key)) return;
     seenPrompts.add(key);
@@ -606,6 +957,7 @@ export function getCompleteQuestionBank(): QuestionItem[] {
     groupedBySubject[canonicalSubject].push({
       ...item,
       subject: canonicalSubject,
+      options: item.options.slice(0, 4).map((o) => o.trim()),
       department: item.department || getDeptForSubject(canonicalSubject),
     });
   };
@@ -666,43 +1018,79 @@ export function getMockQuestionsForAttempt(
 ): QuestionItem[] {
   const safeMock = Math.max(1, Math.min(25, mockNumber));
   const allowedSubjects = DEPT_SUBJECTS_LOOKUP[department] || DEPT_SUBJECTS_LOOKUP.General;
+  const allowedElectives = allowedSubjects.filter((s) => s !== 'Use of English');
 
   let subjects: string[];
   if (department === 'General') {
-    subjects = DEPT_SUBJECTS_LOOKUP.General;
-  } else if (selectedSubjects && selectedSubjects.length > 0) {
-    const cleaned = selectedSubjects.filter(
-      (s) => s !== 'Use of English' && allowedSubjects.includes(s)
-    );
-    subjects = ['Use of English', ...cleaned.slice(0, 3)];
+    subjects = [...DEPT_SUBJECTS_LOOKUP.General];
   } else {
-    subjects = ['Use of English', ...allowedSubjects.filter((s) => s !== 'Use of English').slice(0, 3)];
+    const chosenElectives: string[] = [];
+    if (selectedSubjects && selectedSubjects.length > 0) {
+      for (const rawSubj of selectedSubjects) {
+        const canonical = normalizeSubjectName(rawSubj);
+        if (
+          canonical !== 'Use of English' &&
+          allowedElectives.includes(canonical) &&
+          !chosenElectives.includes(canonical)
+        ) {
+          chosenElectives.push(canonical);
+        }
+        if (chosenElectives.length === 3) break;
+      }
+    }
+    // Always pad to strictly 3 valid department electives so every mock totals 180 questions (60 + 40 x 3)
+    for (const fallbackSubj of allowedElectives) {
+      if (chosenElectives.length >= 3) break;
+      if (!chosenElectives.includes(fallbackSubj)) {
+        chosenElectives.push(fallbackSubj);
+      }
+    }
+    subjects = ['Use of English', ...chosenElectives.slice(0, 3)];
   }
 
   const fullBank = getCompleteQuestionBank();
   const usedInThisAttempt = new Set<string>();
+  const usedIds = new Set<string>();
   const selected: QuestionItem[] = [];
 
   for (const subj of subjects) {
     const perSubjLimit = subj === 'Use of English' ? 60 : 40;
 
-    const matchesSubj = (qSubj: string) =>
-      qSubj === subj || (subj === 'Accounting' && qSubj === 'Financial Accounting');
+    const matchesSubj = (qSubj: string) => normalizeSubjectName(qSubj) === subj;
 
     const tutorMatch = firestoreQuestions.filter(
-      (q) => matchesSubj(q.subject) && (!q.mockNumber || q.mockNumber === safeMock)
+      (q) =>
+        isValidQuestionItem(q) &&
+        matchesSubj(q.subject) &&
+        (!q.mockNumber || q.mockNumber === safeMock)
     );
     const subjBank = fullBank.filter((q) => matchesSubj(q.subject));
     const exactMockSlice = subjBank.filter((q) => q.mockNumber === safeMock);
     const overflowPool = subjBank.filter((q) => !q.mockNumber);
 
     const bucket: QuestionItem[] = [];
-    const addCandidate = (q: QuestionItem, forceSubject?: string): boolean => {
-      if (bucket.length >= perSubjLimit) return false;
+    const makeUniqueId = (baseId: string): string => {
+      let candidateId = baseId || `q_${subj.replace(/\W+/g, '_')}_${bucket.length}`;
+      let suffix = 1;
+      while (usedIds.has(candidateId)) {
+        candidateId = `${baseId}_m${safeMock}_${suffix++}`;
+      }
+      usedIds.add(candidateId);
+      return candidateId;
+    };
+
+    const addCandidate = (q: QuestionItem, forceSubject?: string, allowRepeatPrompt = false): boolean => {
+      if (bucket.length >= perSubjLimit || !isValidQuestionItem(q)) return false;
       const ck = normalizePromptKey(q.prompt);
-      if (!ck || usedInThisAttempt.has(ck)) return false;
+      if (!ck) return false;
+      if (!allowRepeatPrompt && usedInThisAttempt.has(ck)) return false;
       usedInThisAttempt.add(ck);
-      bucket.push(forceSubject ? { ...q, subject: forceSubject } : q);
+      bucket.push({
+        ...q,
+        id: makeUniqueId(q.id),
+        subject: forceSubject || subj,
+        options: q.options.slice(0, 4).map((o) => o.trim()),
+      });
       return true;
     };
 
@@ -726,12 +1114,12 @@ export function getMockQuestionsForAttempt(
 
     // 4. Higher-mock top-up: generate unique calculation questions for quantitative subjects first
     let paramSlot = 0;
-    while (bucket.length < perSubjLimit && PARAMETRIC_CALC_SUBJECTS.has(subj) && paramSlot < perSubjLimit * 2) {
+    while (bucket.length < perSubjLimit && PARAMETRIC_CALC_SUBJECTS.has(subj) && paramSlot < perSubjLimit * 3) {
       const gen = buildParametricFallback(subj, safeMock, paramSlot++);
-      addCandidate(gen);
+      if (gen) addCandidate(gen);
     }
 
-    // 5. Guarantee full target count (60 English / 40 per elective) using coprime deterministic rotation of unique real questions
+    // 5. Coprime deterministic rotation across real bank for this subject (unique per mock)
     if (bucket.length < perSubjLimit && subjBank.length > 0) {
       const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
       const step =
@@ -741,6 +1129,14 @@ export function getMockQuestionsForAttempt(
         const idx = (start + i * step) % subjBank.length;
         addCandidate(subjBank[idx]);
       }
+    }
+
+    // 6. Final guarantee so every subject ALWAYS delivers exact quota (60 or 40 -> 180 total)
+    let safetyIdx = 0;
+    while (bucket.length < perSubjLimit && subjBank.length > 0) {
+      const fallbackItem = subjBank[(safeMock * 7 + safetyIdx) % subjBank.length];
+      addCandidate(fallbackItem, subj, true);
+      safetyIdx += 1;
     }
 
     selected.push(...bucket);
@@ -760,12 +1156,16 @@ export function getPracticeQuestions(options: {
   const combined: QuestionItem[] = [];
 
   for (const q of [...firestoreQuestions, ...bank]) {
-    const canonicalSubj =
-      q.subject === 'Financial Accounting' ? 'Accounting' : q.subject;
+    if (!isValidQuestionItem(q)) continue;
+    const canonicalSubj = normalizeSubjectName(q.subject);
     const key = normalizePromptKey(q.prompt);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    combined.push({ ...q, subject: canonicalSubj });
+    combined.push({
+      ...q,
+      subject: canonicalSubj,
+      options: q.options.slice(0, 4).map((o) => o.trim()),
+    });
   }
 
   return combined.filter((q) => {
